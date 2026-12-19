@@ -13,17 +13,25 @@ func DomainAutoJoinResourceSchema() schema.Schema {
 		MarkdownDescription: "Configures whether users with matching corporate email domains can automatically join a Rixl organization.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
-				Computed: true,
+				Computed:            true,
+				Description:         "Identifier of the domain auto-join setting (defaults to the organization ID).",
+				MarkdownDescription: "Identifier of the domain auto-join setting (defaults to the organization ID).",
 			},
 			"org_id": schema.StringAttribute{
-				Required:      true,
-				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				Required:            true,
+				Description:         "Identifier of the organization to configure domain auto-join for.",
+				MarkdownDescription: "Identifier of the organization to configure domain auto-join for.",
+				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"enabled": schema.BoolAttribute{
-				Required: true,
+				Required:            true,
+				Description:         "Whether users with matching corporate email domains can automatically join the organization.",
+				MarkdownDescription: "Whether users with matching corporate email domains can automatically join the organization.",
 			},
 			"present": schema.BoolAttribute{
-				Computed: true,
+				Computed:            true,
+				Description:         "Whether a domain auto-join setting is currently configured on the organization.",
+				MarkdownDescription: "Whether a domain auto-join setting is currently configured on the organization.",
 			},
 		},
 	}

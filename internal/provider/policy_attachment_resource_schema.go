@@ -13,29 +13,37 @@ import (
 
 func PolicyAttachmentResourceSchema(_ context.Context) rschema.Schema {
 	return rschema.Schema{
-		Description:         "Attaches an IAM access policy to a user within a Rixl organization.",
-		MarkdownDescription: "Attaches an IAM access policy to a user within a Rixl organization.",
+		Description:         "Attaches an IAM access policy to an identity (user, API key, or client auth credential) within a Rixl organization.",
+		MarkdownDescription: "Attaches an IAM access policy to an identity (user, API key, or client auth credential) within a Rixl organization.",
 		Attributes: map[string]rschema.Attribute{
 			"id": rschema.StringAttribute{
-				Computed: true,
+				Computed:            true,
+				Description:         "Unique identifier of the policy attachment.",
+				MarkdownDescription: "Unique identifier of the policy attachment.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"org_id": rschema.StringAttribute{
-				Required: true,
+				Required:            true,
+				Description:         "Identifier of the organization containing the policy and identity.",
+				MarkdownDescription: "Identifier of the organization containing the policy and identity.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
 			"policy_id": rschema.StringAttribute{
-				Required: true,
+				Required:            true,
+				Description:         "Identifier of the IAM access policy to attach.",
+				MarkdownDescription: "Identifier of the IAM access policy to attach.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
 			"identity_type": rschema.StringAttribute{
-				Required: true,
+				Required:            true,
+				Description:         "Type of identity receiving the policy attachment. Valid values: POLICY_IDENTITY_TYPE_UNSPECIFIED, POLICY_IDENTITY_TYPE_USER, POLICY_IDENTITY_TYPE_API_KEY, POLICY_IDENTITY_TYPE_CLIENTAUTH_CREDENTIAL.",
+				MarkdownDescription: "Type of identity receiving the policy attachment. Valid values: `POLICY_IDENTITY_TYPE_UNSPECIFIED`, `POLICY_IDENTITY_TYPE_USER`, `POLICY_IDENTITY_TYPE_API_KEY`, `POLICY_IDENTITY_TYPE_CLIENTAUTH_CREDENTIAL`.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
@@ -49,13 +57,17 @@ func PolicyAttachmentResourceSchema(_ context.Context) rschema.Schema {
 				},
 			},
 			"identity_id": rschema.StringAttribute{
-				Required: true,
+				Required:            true,
+				Description:         "Identifier of the user, API key, or client auth credential to attach the policy to.",
+				MarkdownDescription: "Identifier of the user, API key, or client auth credential to attach the policy to.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
 			"created_at": rschema.StringAttribute{
-				Computed: true,
+				Computed:            true,
+				Description:         "Timestamp when the policy attachment was created.",
+				MarkdownDescription: "Timestamp when the policy attachment was created.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
