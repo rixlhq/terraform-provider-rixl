@@ -40,3 +40,20 @@ jobs:
             run: go test ./...
           - name: Build
             run: CGO_ENABLED=0 go build -o ./build/terraform-provider-rixl .
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: '1.17.3'
+          terraform_wrapper: false
+      - name: Check example formatting
+        run: terraform fmt -check -recursive examples/
+      - name: Validate docs
+        run: >-
+          go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs@v0.25.0 validate
+          --provider-name rixl
+          --allowed-guide-subcategories "Guides"
+          --allowed-resource-subcategories "Video & Media,Projects & Content,Custom Domains,Identity & Access Management (IAM),Organizations & Collaboration,Dashboards & Analytics,Billing & Subscriptions"
+      - name: Check docs are up to date
+        run: |
+          go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs@v0.25.0 generate --provider-name rixl
+          git diff --exit-code docs/
