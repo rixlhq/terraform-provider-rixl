@@ -115,7 +115,7 @@ terraform {
   required_providers {
     rixl = {
       source  = "rixlhq/rixl"
-      version = "~> 1.8.0"
+      version = "~> 1.8"
     }
   }
 }
@@ -148,6 +148,20 @@ export RIXL_BEARER_TOKEN="eyJhbGciOi..."
 ```terraform
 provider "rixl" {
   bearer_token = var.rixl_bearer_token
+}
+```
+
+### 3. Custom API Base URL (Optional)
+
+By default, the provider connects to `https://api.rixl.com`. To target a staging, sandbox, or self-hosted endpoint, set `base_url` or the `RIXL_BASE_URL` environment variable:
+
+```bash
+export RIXL_BASE_URL="https://api.staging.rixl.com"
+```
+
+```terraform
+provider "rixl" {
+  base_url = "https://api.staging.rixl.com"
 }
 ```
 
@@ -341,35 +355,71 @@ resource "rixl_dashboard_widget" "viewer_sessions" {
 | Category | Resource Types | Data Source Types |
 | :--- | :--- | :--- |
 | **Video & Media** | [`rixl_video`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/video), [`rixl_video_chapters`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/video_chapters), [`rixl_subtitle`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/subtitle), [`rixl_audio_track`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/audio_track), [`rixl_image`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/image) | `rixl_video`, `rixl_videos`, `rixl_video_stats`, `rixl_video_heatmap`, `rixl_video_hot_segments`, `rixl_top_videos`, `rixl_image`, `rixl_images`, `rixl_image_stats`, `rixl_top_images`, `rixl_chapters`, `rixl_subtitles`, `rixl_audio_tracks`, `rixl_languages` |
-| **Projects & Content** | [`rixl_project`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/project), [`rixl_feed`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/feed), [`rixl_post`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/post), [`rixl_blog_subscription`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/blog_subscription), [`rixl_webhook_endpoint`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/webhook_endpoint) | `rixl_project`, `rixl_projects`, `rixl_feed`, `rixl_feeds`, `rixl_feed_stats`, `rixl_top_feeds`, `rixl_post`, `rixl_posts`, `rixl_post_stats`, `rixl_top_posts`, `rixl_blog_subscription` |
+| **Projects & Content** | [`rixl_project`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/project), [`rixl_feed`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/feed), [`rixl_post`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/post), [`rixl_blog_subscription`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/blog_subscription) | `rixl_project`, `rixl_projects`, `rixl_feed`, `rixl_feeds`, `rixl_feed_stats`, `rixl_top_feeds`, `rixl_post`, `rixl_posts`, `rixl_post_stats`, `rixl_top_posts`, `rixl_blog_subscription` |
 | **Custom Domains** | [`rixl_custom_domain`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/custom_domain), [`rixl_project_custom_domain`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/project_custom_domain), [`rixl_domain_auto_join`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/domain_auto_join) | `rixl_domain`, `rixl_domain_auto_join` |
-| **IAM & Security** | [`rixl_access_policy`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/access_policy), [`rixl_policy_attachment`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/policy_attachment), [`rixl_api_key`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/api_key), [`rixl_client_credential`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/client_credential), [`rixl_auth_provider_connection`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/auth_provider_connection) | `rixl_policy`, `rixl_policies`, `rixl_policy_attachments`, `rixl_user_policies`, `rixl_api_keys`, `rixl_client_credentials`, `rixl_providers`, `rixl_passkeys`, `rixl_permission_registries` |
-| **Organizations** | [`rixl_organization`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/organization), [`rixl_organization_invitation`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/organization_invitation), [`rixl_organization_member`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/organization_member) | `rixl_organization_members`, `rixl_memberships`, `rixl_organization_invitations`, `rixl_organization_activity`, `rixl_check_membership`, `rixl_internal_membership_info`, `rixl_user`, `rixl_user_info` |
-| **Dashboards & Telemetry** | [`rixl_dashboard`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/dashboard), [`rixl_dashboard_widget`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/dashboard_widget) | `rixl_dashboard`, `rixl_dashboards`, `rixl_dashboard_datasets`, `rixl_dashboard_stats`, `rixl_realtime_stats`, `rixl_storage_usage`, `rixl_storage_usage_history`, `rixl_bandwidth_usage`, `rixl_bandwidth_usage_history` |
+| **Identity & Access Management (IAM)** | [`rixl_access_policy`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/access_policy), [`rixl_policy_attachment`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/policy_attachment), [`rixl_api_key`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/api_key), [`rixl_client_credential`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/client_credential), [`rixl_auth_provider_connection`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/auth_provider_connection) | `rixl_policy`, `rixl_policies`, `rixl_policy_attachments`, `rixl_user_policies`, `rixl_api_keys`, `rixl_client_credentials`, `rixl_providers`, `rixl_passkeys`, `rixl_permission_registries` |
+| **Organizations & Collaboration** | [`rixl_organization`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/organization), [`rixl_organization_invitation`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/organization_invitation), [`rixl_organization_member`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/organization_member), [`rixl_webhook_endpoint`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/webhook_endpoint) | `rixl_organization_members`, `rixl_memberships`, `rixl_organization_invitations`, `rixl_organization_activity`, `rixl_check_membership`, `rixl_internal_membership_info`, `rixl_user`, `rixl_user_info` |
+| **Dashboards & Analytics** | [`rixl_dashboard`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/dashboard), [`rixl_dashboard_widget`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/dashboard_widget) | `rixl_dashboard`, `rixl_dashboards`, `rixl_dashboard_datasets`, `rixl_dashboard_stats`, `rixl_realtime_stats`, `rixl_storage_usage`, `rixl_storage_usage_history`, `rixl_bandwidth_usage`, `rixl_bandwidth_usage_history` |
 | **Billing & Subscriptions** | [`rixl_subscription`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/subscription), [`rixl_payment_method`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/payment_method), [`rixl_billing_address`](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/resources/billing_address) | `rixl_subscription`, `rixl_subscription_history`, `rixl_plan`, `rixl_plans`, `rixl_invoices`, `rixl_payment_methods`, `rixl_payment_method_from_payment_intent`, `rixl_payment_method_from_setup_intent`, `rixl_billing_address`, `rixl_plan_entitlements`, `rixl_usage_status` |
 
 ---
 
 ## Importing Existing Infrastructure
 
-Existing Rixl resources can be imported into Terraform state seamlessly using `terraform import`:
+Existing Rixl resources can be imported into Terraform or OpenTofu state using the CLI (`terraform import` / `tofu import`) or declarative `import {}` blocks (Terraform >= 1.5 / OpenTofu >= 1.6):
 
 ```bash
-# Import a project by its unique ID
-terraform import rixl_project.vod_prod "proj_01hxxxxxxxxx"
+# Import a project (org_id/id)
+terraform import rixl_project.vod_prod "org_01hxxxxxxxxx/proj_01hxxxxxxxxx"
 
-# Import an uploaded video asset
-terraform import rixl_video.keynote "vid_01hxxxxxxxxx"
+# Import a dashboard (id)
+terraform import rixl_dashboard.platform_health "dash_01hxxxxxxxxx"
+
+# Import a webhook endpoint (project_id/endpoint_id)
+terraform import rixl_webhook_endpoint.events "proj_01hxxxxxxxxx/wh_01hxxxxxxxxx"
+
+# Import a content feed (project_id/id)
+terraform import rixl_feed.tech_talks "proj_01hxxxxxxxxx/feed_01hxxxxxxxxx"
 
 # Import a project custom domain association (org_id/project_id)
 terraform import rixl_project_custom_domain.domain_mapping "org_01hxxxxxxxxx/proj_01hxxxxxxxxx"
 
-# Import an API key
-terraform import rixl_api_key.deployer "key_01hxxxxxxxxx"
+# Import an API key (org_id/id)
+terraform import rixl_api_key.deployer "org_01hxxxxxxxxx/key_01hxxxxxxxxx"
 
-# Import an IAM policy attachment (org_id/policy_id/identity_id)
-terraform import rixl_policy_attachment.uploader_binding "org_01hxxxxxxxxx/pol_01hxxxxxxxxx/usr_01hxxxxxxxxx"
+# Import an IAM policy attachment (org_id/policy_id/attachment_id)
+terraform import rixl_policy_attachment.uploader_binding "org_01hxxxxxxxxx/pol_01hxxxxxxxxx/att_01hxxxxxxxxx"
 ```
+
+### Declarative `import` Blocks (Terraform >= 1.5 / OpenTofu >= 1.6)
+
+```terraform
+import {
+  to = rixl_project.vod_prod
+  id = "org_01hxxxxxxxxx/proj_01hxxxxxxxxx"
+}
+
+import {
+  to = rixl_webhook_endpoint.events
+  id = "proj_01hxxxxxxxxx/wh_01hxxxxxxxxx"
+}
+```
+
+### Removing Resources from State Without Destroying
+
+On Terraform >= 1.7 / OpenTofu >= 1.7, use a `removed` block with `destroy = false` to stop managing a resource without deleting it in Rixl (or run `terraform state rm <address>` / `tofu state rm <address>`):
+
+```terraform
+removed {
+  from = rixl_dashboard.platform_health
+
+  lifecycle {
+    destroy = false
+  }
+}
+```
+
+> **Note:** Six resources do not support state import because their underlying APIs are upload-only or lack a direct import identifier: `rixl_audio_track`, `rixl_blog_subscription`, `rixl_image`, `rixl_subtitle`, `rixl_video`, and `rixl_video_chapters`. See the [Importing & State Management Guide](https://registry.terraform.io/providers/rixlhq/rixl/latest/docs/guides/importing-and-state-management) for the complete table of all 20 importable resources and their exact ID formats.
 
 ---
 
