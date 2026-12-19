@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/rixlhq/rixl-go/sdk"
 	"github.com/rixlhq/rixl-go/sdk/blog"
+	"github.com/rixlhq/rixl-go/sdk/models"
 )
 
 var _ resource.Resource = (*blogSubscriptionResource)(nil)
@@ -139,7 +140,7 @@ func (r *blogSubscriptionResource) Delete(ctx context.Context, req resource.Dele
 			params.UserId = &uid
 		}
 		if _, err := r.client.Blog.UnsubscribeBlog(ctx, params, nil); err != nil {
-			var httpErr *blog.ClientHttpError[struct{}]
+			var httpErr *blog.ClientHttpError[models.Error]
 			if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
 				resp.State.RemoveResource(ctx)
 				return
@@ -159,7 +160,7 @@ func (r *blogSubscriptionResource) readBack(ctx context.Context, data *BlogSubsc
 
 	sub, err := r.client.Blog.GetBlogSubscription(ctx, params, nil)
 	if err != nil {
-		var httpErr *blog.ClientHttpError[struct{}]
+		var httpErr *blog.ClientHttpError[models.Error]
 		if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
 			diags.AddWarning("Blog subscription not found", "The blog subscription was not found.")
 			return

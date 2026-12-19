@@ -15,7 +15,7 @@ Manages member assignment and role in a Rixl organization.
 resource "rixl_organization_member" "admin" {
   org_id  = var.rixl_org_id
   user_id = "usr_01h7abc456"
-  role    = "ORGANIZATION_ROLE_ADMIN"
+  role    = "MEMBERSHIP_ROLE_ADMIN"
 }
 ```
 
@@ -34,10 +34,9 @@ resource "rixl_organization_member" "admin" {
 
 ### Read-Only
 
+- `email` (String)
 - `first_name` (String)
 - `id` (String) The ID of this resource.
-- `invitation_expires_at` (String)
 - `joined_at` (String)
 - `last_name` (String)
-- `username` (String)
 

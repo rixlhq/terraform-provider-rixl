@@ -121,7 +121,7 @@ func (r *subtitleResource) Read(ctx context.Context, req resource.ReadRequest, r
 
 	subtitle, err := r.readSubtitleByID(ctx, data.VideoId.ValueString(), data.Id.ValueString())
 	if err != nil {
-		var httpErr *subtitles.ClientHttpError[struct{}]
+		var httpErr *subtitles.ClientHttpError[models.Error]
 		if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
 			resp.State.RemoveResource(ctx)
 			return
@@ -155,7 +155,7 @@ func (r *subtitleResource) Update(ctx context.Context, req resource.UpdateReques
 
 	subtitle, err := r.readSubtitleByID(ctx, data.VideoId.ValueString(), data.Id.ValueString())
 	if err != nil {
-		var httpErr *subtitles.ClientHttpError[struct{}]
+		var httpErr *subtitles.ClientHttpError[models.Error]
 		if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
 			resp.State.RemoveResource(ctx)
 			return
@@ -180,7 +180,7 @@ func (r *subtitleResource) Delete(ctx context.Context, req resource.DeleteReques
 	}
 
 	if _, err := r.client.Subtitles.DeleteSubtitle(ctx, data.ProjectId.ValueString(), data.VideoId.ValueString(), data.Id.ValueString()); err != nil {
-		var httpErr *subtitles.ClientHttpError[struct{}]
+		var httpErr *subtitles.ClientHttpError[models.Error]
 		if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
 			resp.State.RemoveResource(ctx)
 			return

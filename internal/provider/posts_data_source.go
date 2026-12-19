@@ -3,7 +3,6 @@ package provider
 import (
 	"context"
 	"fmt"
-	"strconv"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -77,7 +76,7 @@ func (d *postsDataSource) Read(ctx context.Context, req datasource.ReadRequest, 
 	data.Limit = ptrInt32(res.Limit)
 	data.Offset = ptrInt32(res.Offset)
 	if res.Total != nil {
-		data.Total = types.StringValue(strconv.FormatInt(*res.Total, 10))
+		data.Total = types.StringValue(*res.Total)
 	} else {
 		data.Total = types.StringNull()
 	}

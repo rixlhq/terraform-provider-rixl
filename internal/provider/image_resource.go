@@ -109,7 +109,7 @@ func (r *imageResource) Read(ctx context.Context, req resource.ReadRequest, resp
 
 	res, err := r.client.Images.GetImage(ctx, data.Id.ValueString())
 	if err != nil {
-		var httpErr *images.ClientHttpError[struct{}]
+		var httpErr *images.ClientHttpError[models.Error]
 		if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
 			resp.State.RemoveResource(ctx)
 			return
@@ -153,7 +153,7 @@ func (r *imageResource) Update(ctx context.Context, req resource.UpdateRequest, 
 
 		_, err := r.client.Images.UpdateImageVisibility(ctx, projectID, imageID, body)
 		if err != nil {
-			var httpErr *images.ClientHttpError[struct{}]
+			var httpErr *images.ClientHttpError[models.Error]
 			if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
 				resp.State.RemoveResource(ctx)
 				return
@@ -165,7 +165,7 @@ func (r *imageResource) Update(ctx context.Context, req resource.UpdateRequest, 
 
 	res, err := r.client.Images.GetImage(ctx, data.Id.ValueString())
 	if err != nil {
-		var httpErr *images.ClientHttpError[struct{}]
+		var httpErr *images.ClientHttpError[models.Error]
 		if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
 			resp.State.RemoveResource(ctx)
 			return
@@ -194,7 +194,7 @@ func (r *imageResource) Delete(ctx context.Context, req resource.DeleteRequest, 
 	}
 
 	if _, err := r.client.Images.DeleteImage(ctx, data.ProjectId.ValueString(), data.Id.ValueString()); err != nil {
-		var httpErr *images.ClientHttpError[struct{}]
+		var httpErr *images.ClientHttpError[models.Error]
 		if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
 			resp.State.RemoveResource(ctx)
 			return

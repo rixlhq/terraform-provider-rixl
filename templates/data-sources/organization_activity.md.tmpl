@@ -1,0 +1,18 @@
+---
+subcategory: "Organizations & Collaboration"
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+description: |-
+  Lists audit and operational activity records for an organization.
+---
+
+# {{.Name}} ({{.Type}})
+
+Lists audit and operational activity records for an organization.
+
+{{ if .HasExample -}}
+## Example Usage
+
+{{ tffile .ExampleFile }}
+{{- end }}
+
+{{ .SchemaMarkdown | trimspace }}

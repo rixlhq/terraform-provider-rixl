@@ -53,7 +53,7 @@ func (r *domainAutoJoinResource) Create(ctx context.Context, req resource.Create
 	orgID := data.OrgId.ValueString()
 	body := r.buildRequest(data)
 
-	setting, err := r.client.CustomDomains.SetDomainAutoJoin(ctx, orgID, body)
+	setting, err := r.client.CustomDomains.SetDomainSuggestJoin(ctx, orgID, body)
 	if err != nil {
 		resp.Diagnostics.AddError("Failed to set domain auto-join", err.Error())
 		return
@@ -81,7 +81,7 @@ func (r *domainAutoJoinResource) Read(ctx context.Context, req resource.ReadRequ
 
 	orgID := data.OrgId.ValueString()
 
-	setting, err := r.client.CustomDomains.GetDomainAutoJoin(ctx, orgID, nil)
+	setting, err := r.client.CustomDomains.GetDomainSuggestJoin(ctx, orgID, nil)
 	if err != nil {
 		if isNotFound(err) {
 			resp.State.RemoveResource(ctx)
@@ -119,7 +119,7 @@ func (r *domainAutoJoinResource) Update(ctx context.Context, req resource.Update
 	orgID := plan.OrgId.ValueString()
 	body := r.buildRequest(plan)
 
-	setting, err := r.client.CustomDomains.SetDomainAutoJoin(ctx, orgID, body)
+	setting, err := r.client.CustomDomains.SetDomainSuggestJoin(ctx, orgID, body)
 	if err != nil {
 		resp.Diagnostics.AddError("Failed to update domain auto-join", err.Error())
 		return
@@ -154,12 +154,7 @@ func (r *domainAutoJoinResource) ImportState(ctx context.Context, req resource.I
 }
 
 func (r *domainAutoJoinResource) buildRequest(data DomainAutoJoinResourceModel) map[string]any {
-	orgID := data.OrgId.ValueString()
-	enabled := data.Enabled.ValueBool()
 	return map[string]any{
-		"enabled": enabled,
-		"user": map[string]any{
-			"org_id": orgID,
-		},
+		"enabled": data.Enabled.ValueBool(),
 	}
 }

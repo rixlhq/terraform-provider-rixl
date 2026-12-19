@@ -81,16 +81,24 @@ func NewLanguagesDataSource() datasource.DataSource {
 	return newManagedDataSource(languagesDataSourceDescriptor)
 }
 
-func NewMembershipApplicationsDataSource() datasource.DataSource {
-	return newManagedDataSource(membership_applicationsDataSourceDescriptor)
+func NewOrganizationInvitationsDataSource() datasource.DataSource {
+	return newManagedDataSource(organization_invitationsDataSourceDescriptor)
 }
 
 func NewMembershipsDataSource() datasource.DataSource {
 	return newManagedDataSource(membershipsDataSourceDescriptor)
 }
 
+func NewOrganizationActivityDataSource() datasource.DataSource {
+	return newManagedDataSource(organization_activityDataSourceDescriptor)
+}
+
 func NewOrganizationMembersDataSource() datasource.DataSource {
 	return newManagedDataSource(organization_membersDataSourceDescriptor)
+}
+
+func NewPlanEntitlementsDataSource() datasource.DataSource {
+	return newManagedDataSource(plan_entitlementsDataSourceDescriptor)
 }
 
 func NewPasskeysDataSource() datasource.DataSource {
@@ -197,6 +205,10 @@ func NewUserInfoDataSource() datasource.DataSource {
 	return newManagedDataSource(user_infoDataSourceDescriptor)
 }
 
+func NewUsageStatusDataSource() datasource.DataSource {
+	return newManagedDataSource(usage_statusDataSourceDescriptor)
+}
+
 func NewUserPoliciesDataSource() datasource.DataSource {
 	return newManagedDataSource(user_policiesDataSourceDescriptor)
 }
@@ -281,7 +293,7 @@ var check_membershipDataSourceDescriptor = DataSourceDescriptor{
 	SchemaFn:    CheckMembershipDataSourceSchema,
 	Model:       (*CheckMembershipDataSourceModel)(nil),
 	ClientField: "Memberships",
-	ReadMethod:  "CheckMembership",
+	ReadMethod:  "CheckCurrentMembership",
 	PathParams:  []string{"org_id"},
 }
 
@@ -335,7 +347,7 @@ var domain_auto_joinDataSourceDescriptor = DataSourceDescriptor{
 	SchemaFn:    DomainAutoJoinDataSourceSchema,
 	Model:       (*DomainAutoJoinDataSourceModel)(nil),
 	ClientField: "CustomDomains",
-	ReadMethod:  "GetDomainAutoJoin",
+	ReadMethod:  "GetDomainSuggestJoin",
 	PathParams:  []string{"org_id"},
 }
 
@@ -361,9 +373,9 @@ var internal_membership_infoDataSourceDescriptor = DataSourceDescriptor{
 	TypeName:    "internal_membership_info",
 	SchemaFn:    InternalMembershipInfoDataSourceSchema,
 	Model:       (*InternalMembershipInfoDataSourceModel)(nil),
-	ClientField: "Memberships",
-	ReadMethod:  "GetInternalMembershipInfo",
-	PathParams:  []string{"org_id"},
+	ClientField: "Users",
+	ReadMethod:  "GetUser",
+	PathParams:  []string{},
 }
 
 var invoicesDataSourceDescriptor = DataSourceDescriptor{
@@ -384,13 +396,13 @@ var languagesDataSourceDescriptor = DataSourceDescriptor{
 	PathParams:  []string{},
 }
 
-var membership_applicationsDataSourceDescriptor = DataSourceDescriptor{
-	TypeName:    "membership_applications",
-	SchemaFn:    MembershipApplicationsDataSourceSchema,
-	Model:       (*MembershipApplicationsDataSourceModel)(nil),
-	ClientField: "Memberships",
-	ReadMethod:  "ListMembershipApplications",
-	PathParams:  []string{},
+var organization_invitationsDataSourceDescriptor = DataSourceDescriptor{
+	TypeName:    "organization_invitations",
+	SchemaFn:    OrganizationInvitationsDataSourceSchema,
+	Model:       (*OrganizationInvitationsDataSourceModel)(nil),
+	ClientField: "Invitations",
+	ReadMethod:  "ListOrganizationInvitations",
+	PathParams:  []string{"org_id"},
 }
 
 var membershipsDataSourceDescriptor = DataSourceDescriptor{
@@ -400,6 +412,15 @@ var membershipsDataSourceDescriptor = DataSourceDescriptor{
 	ClientField: "Memberships",
 	ReadMethod:  "ListMemberships",
 	PathParams:  []string{},
+}
+
+var organization_activityDataSourceDescriptor = DataSourceDescriptor{
+	TypeName:    "organization_activity",
+	SchemaFn:    OrganizationActivityDataSourceSchema,
+	Model:       (*OrganizationActivityDataSourceModel)(nil),
+	ClientField: "Activity",
+	ReadMethod:  "ListActivity",
+	PathParams:  []string{"org_id"},
 }
 
 var organization_membersDataSourceDescriptor = DataSourceDescriptor{
@@ -454,6 +475,15 @@ var permission_registriesDataSourceDescriptor = DataSourceDescriptor{
 	ClientField: "AccessPolicies",
 	ReadMethod:  "ListPermissionRegistry",
 	PathParams:  []string{"org_id"},
+}
+
+var plan_entitlementsDataSourceDescriptor = DataSourceDescriptor{
+	TypeName:    "plan_entitlements",
+	SchemaFn:    PlanEntitlementsDataSourceSchema,
+	Model:       (*PlanEntitlementsDataSourceModel)(nil),
+	ClientField: "Plans",
+	ReadMethod:  "GetEntitlements",
+	PathParams:  []string{},
 }
 
 var planDataSourceDescriptor = DataSourceDescriptor{
@@ -642,6 +672,15 @@ var user_infoDataSourceDescriptor = DataSourceDescriptor{
 	Model:       (*UserInfoDataSourceModel)(nil),
 	ClientField: "Users",
 	ReadMethod:  "GetUserInfo",
+	PathParams:  []string{},
+}
+
+var usage_statusDataSourceDescriptor = DataSourceDescriptor{
+	TypeName:    "usage_status",
+	SchemaFn:    UsageStatusDataSourceSchema,
+	Model:       (*UsageStatusDataSourceModel)(nil),
+	ClientField: "Usage",
+	ReadMethod:  "GetUsageStatus",
 	PathParams:  []string{},
 }
 

@@ -66,7 +66,7 @@ func (r *videoResource) Create(ctx context.Context, req resource.CreateRequest, 
 		Name:      &name,
 	}
 
-	upload, err := r.client.Videos.CreateVideoUpload(ctx, projectID, uploadReq)
+	upload, err := r.client.Videos.CreateVideoUpload(ctx, projectID, nil, uploadReq)
 	if err != nil {
 		resp.Diagnostics.AddError("Failed to create video upload", err.Error())
 		return
@@ -116,7 +116,7 @@ func (r *videoResource) Read(ctx context.Context, req resource.ReadRequest, resp
 
 	res, err := r.client.Videos.GetVideo(ctx, data.Id.ValueString())
 	if err != nil {
-		var httpErr *videos.ClientHttpError[struct{}]
+		var httpErr *videos.ClientHttpError[models.Error]
 		if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
 			resp.State.RemoveResource(ctx)
 			return
@@ -160,7 +160,7 @@ func (r *videoResource) Update(ctx context.Context, req resource.UpdateRequest, 
 
 		_, err := r.client.Videos.UpdateVideoVisibility(ctx, projectID, videoID, body)
 		if err != nil {
-			var httpErr *videos.ClientHttpError[struct{}]
+			var httpErr *videos.ClientHttpError[models.Error]
 			if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
 				resp.State.RemoveResource(ctx)
 				return
@@ -172,7 +172,7 @@ func (r *videoResource) Update(ctx context.Context, req resource.UpdateRequest, 
 
 	res, err := r.client.Videos.GetVideo(ctx, data.Id.ValueString())
 	if err != nil {
-		var httpErr *videos.ClientHttpError[struct{}]
+		var httpErr *videos.ClientHttpError[models.Error]
 		if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
 			resp.State.RemoveResource(ctx)
 			return
@@ -201,7 +201,7 @@ func (r *videoResource) Delete(ctx context.Context, req resource.DeleteRequest, 
 	}
 
 	if _, err := r.client.Videos.DeleteVideo(ctx, data.ProjectId.ValueString(), data.Id.ValueString()); err != nil {
-		var httpErr *videos.ClientHttpError[struct{}]
+		var httpErr *videos.ClientHttpError[models.Error]
 		if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
 			resp.State.RemoveResource(ctx)
 			return

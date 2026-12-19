@@ -19,7 +19,6 @@ Lists organization memberships associated with the authenticated account.
 - `limit` (Number) The limit query parameter.
 - `offset` (Number) The offset query parameter.
 - `state` (String) The state query parameter.
-- `user_id` (String) The user.user_id query parameter.
 
 ### Read-Only
 
@@ -33,9 +32,23 @@ Read-Only:
 - `id` (String)
 - `joined_at` (String) RFC 3339 timestamp, e.g. "2024-12-25T12:00:00Z".
 - `org_id` (String)
-- `organization_first_name` (String)
-- `organization_last_name` (String)
-- `organization_username` (String)
+- `organization` (Attributes) (see [below for nested schema](#nestedatt--memberships--organization))
 - `role` (String)
 - `state` (String)
 - `user_id` (String)
+
+<a id="nestedatt--memberships--organization"></a>
+### Nested Schema for `memberships.organization`
+
+Read-Only:
+
+- `created_at` (String)
+- `delete_time` (String)
+- `id` (String)
+- `image_id` (String)
+- `internal` (Boolean)
+- `name` (String)
+- `personal` (Boolean)
+- `purge_time` (String)
+- `slug` (String)
+- `state` (String)

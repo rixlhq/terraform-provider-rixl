@@ -134,9 +134,7 @@ func (r *projectResource) Update(ctx context.Context, req resource.UpdateRequest
 
 	if !plan.Name.Equal(state.Name) {
 		body := models.UpdateProjectNameJSONRequest{
-			ProjectID: new(projectID),
-			OrgID:     new(orgID),
-			Name:      new(plan.Name.ValueString()),
+			Name: new(plan.Name.ValueString()),
 		}
 		if _, err := r.client.Projects.UpdateProjectName(ctx, orgID, projectID, body); err != nil {
 			if isNotFound(err) {
@@ -150,8 +148,6 @@ func (r *projectResource) Update(ctx context.Context, req resource.UpdateRequest
 
 	if !plan.VideoQuality.Equal(state.VideoQuality) && !plan.VideoQuality.IsUnknown() && !plan.VideoQuality.IsNull() && plan.VideoQuality.ValueString() != "" {
 		body := models.UpdateVideoQualityJSONRequest{
-			ProjectID:    new(projectID),
-			OrgID:        new(orgID),
 			VideoQuality: models.CommonV1VideoQuality(plan.VideoQuality.ValueString()),
 		}
 		if _, err := r.client.Projects.UpdateVideoQuality(ctx, orgID, projectID, body); err != nil {

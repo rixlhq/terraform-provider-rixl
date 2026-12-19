@@ -30,7 +30,7 @@ func OrganizationMemberResourceSchema() schema.Schema {
 				Optional: true,
 				Computed: true,
 			},
-			"username": schema.StringAttribute{
+			"email": schema.StringAttribute{
 				Computed: true,
 			},
 			"first_name": schema.StringAttribute{
@@ -42,22 +42,18 @@ func OrganizationMemberResourceSchema() schema.Schema {
 			"joined_at": schema.StringAttribute{
 				Computed: true,
 			},
-			"invitation_expires_at": schema.StringAttribute{
-				Computed: true,
-			},
 		},
 	}
 }
 
 type OrganizationMemberResourceModel struct {
-	Id                  types.String `tfsdk:"id"`
-	OrgId               types.String `tfsdk:"org_id"`
-	UserId              types.String `tfsdk:"user_id"`
-	Role                types.String `tfsdk:"role"`
-	State               types.String `tfsdk:"state"`
-	Username            types.String `tfsdk:"username"`
-	FirstName           types.String `tfsdk:"first_name"`
-	LastName            types.String `tfsdk:"last_name"`
-	JoinedAt            types.String `tfsdk:"joined_at"`
-	InvitationExpiresAt types.String `tfsdk:"invitation_expires_at"`
+	Id        types.String `tfsdk:"id"`
+	OrgId     types.String `tfsdk:"org_id"`
+	UserId    types.String `tfsdk:"user_id"`
+	Role      types.String `tfsdk:"role"`
+	State     types.String `tfsdk:"state"`
+	Email     types.String `tfsdk:"email"`
+	FirstName types.String `tfsdk:"first_name"`
+	LastName  types.String `tfsdk:"last_name"`
+	JoinedAt  types.String `tfsdk:"joined_at"`
 }

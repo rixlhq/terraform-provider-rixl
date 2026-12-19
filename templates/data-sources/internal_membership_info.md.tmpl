@@ -2,12 +2,12 @@
 subcategory: "Organizations & Collaboration"
 page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
 description: |-
-  {{ if .Description }}{{ .Description | plainmarkdown | trimspace }}{{ else }}Fetches internal account membership metadata and permissions.{{ end }}
+  {{ if .Description }}{{ .Description | plainmarkdown | trimspace }}{{ else }}Fetches email metadata for the authenticated user or a specified user.{{ end }}
 ---
 
 # {{.Name}} ({{.Type}})
 
-{{ if .Description }}{{ .Description | trimspace }}{{ else }}Fetches internal account membership metadata and permissions.{{ end }}
+{{ if .Description }}{{ .Description | trimspace }}{{ else }}Fetches email metadata for the authenticated user or a specified user.{{ end }}
 
 {{ if .HasExample -}}
 ## Example Usage

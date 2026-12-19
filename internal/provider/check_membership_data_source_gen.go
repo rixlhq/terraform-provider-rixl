@@ -4,9 +4,9 @@ package provider
 
 import (
 	"context"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 func CheckMembershipDataSourceSchema(ctx context.Context) schema.Schema {
@@ -23,12 +23,6 @@ func CheckMembershipDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "",
 				MarkdownDescription: "",
 			},
-			"user_id": schema.StringAttribute{
-				Optional:            true,
-				Computed:            true,
-				Description:         "The user_id query parameter.",
-				MarkdownDescription: "The user_id query parameter.",
-			},
 		},
 	}
 }
@@ -37,5 +31,4 @@ type CheckMembershipDataSourceModel struct {
 	IsInternalOrg types.Bool   `tfsdk:"is_internal_org"`
 	IsMember      types.Bool   `tfsdk:"is_member"`
 	OrgId         types.String `tfsdk:"org_id"`
-	UserId        types.String `tfsdk:"user_id"`
 }

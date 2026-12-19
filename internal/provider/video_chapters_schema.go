@@ -20,25 +20,6 @@ func videoChaptersID(projectID, videoID string) string {
 	return projectID + "/" + videoID
 }
 
-// staleChapterStarts returns the start times present in current but absent
-// from planned, i.e. the chapters Update/Delete must remove one by one.
-func staleChapterStarts(current, planned []models.VideosV1Chapter) []float64 {
-	plannedKeys := make(map[float64]bool, len(planned))
-	for _, c := range planned {
-		if c.StartTimeSec != nil {
-			plannedKeys[*c.StartTimeSec] = true
-		}
-	}
-	var out []float64
-	for _, c := range current {
-		if c.StartTimeSec == nil || plannedKeys[*c.StartTimeSec] {
-			continue
-		}
-		out = append(out, *c.StartTimeSec)
-	}
-	return out
-}
-
 func videoChapterAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
 		"title":          types.StringType,

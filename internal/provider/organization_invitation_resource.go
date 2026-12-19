@@ -2,17 +2,21 @@ package provider
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"net/http"
+	"strings"
 
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/rixlhq/rixl-go/sdk"
-	"github.com/rixlhq/rixl-go/sdk/memberships"
+	"github.com/rixlhq/rixl-go/sdk/invitations"
+	"github.com/rixlhq/rixl-go/sdk/models"
 )
 
-var _ resource.Resource = (*organizationInvitationResource)(nil)
+var (
+	_ resource.Resource                = (*organizationInvitationResource)(nil)
+	_ resource.ResourceWithImportState = (*organizationInvitationResource)(nil)
+)
 
 func NewOrganizationInvitationResource() resource.Resource {
 	return &organizationInvitationResource{}
@@ -50,21 +54,13 @@ func (r *organizationInvitationResource) Create(ctx context.Context, req resourc
 	}
 
 	orgID := data.OrgId.ValueString()
-	body := r.buildCreateBody(data)
-
-	application, err := r.client.Memberships.InviteMember(ctx, orgID, body)
+	inv, err := r.client.Invitations.CreateInvitation(ctx, orgID, buildInvitationBody(&data))
 	if err != nil {
 		resp.Diagnostics.AddError("Failed to create organization invitation", err.Error())
 		return
 	}
 
-	resp.Diagnostics.Append(mapResponseToModel(ctx, application, &data, OrganizationInvitationResourceSchema().Attributes)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
-	data.OrgId = types.StringValue(orgID)
-
+	applyInvitationToModel(&inv, &data, orgID)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
@@ -76,57 +72,26 @@ func (r *organizationInvitationResource) Read(ctx context.Context, req resource.
 	}
 
 	orgID := data.OrgId.ValueString()
-	userID := data.UserId.ValueString()
-
-	params := &memberships.ListMembershipApplicationsParams{
-		Limit: new(int32(100)),
-	}
-	if userID != "" {
-		params.UserUserId = new(userID)
-	}
-
-	listResp, err := r.client.Memberships.ListMembershipApplications(ctx, params, nil)
+	invitationID := data.Id.ValueString()
+	inv, err := r.findInvitation(ctx, orgID, invitationID)
 	if err != nil {
-		var httpErr *memberships.ClientHttpError[struct{}]
-		if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
+		if isNotFound(err) {
 			resp.State.RemoveResource(ctx)
 			return
 		}
-		resp.Diagnostics.AddError("Failed to list membership applications", err.Error())
+		resp.Diagnostics.AddError("Failed to list organization invitations", err.Error())
+		return
+	}
+	if inv == nil {
+		resp.State.RemoveResource(ctx)
 		return
 	}
 
-	for i := range listResp.Applications {
-		app := listResp.Applications[i]
-		appMap, err := responseToMap(app)
-		if err != nil {
-			continue
-		}
-		if id, ok := appMap["id"].(string); ok && id == data.Id.ValueString() {
-			resp.Diagnostics.Append(mapResponseToModel(ctx, app, &data, OrganizationInvitationResourceSchema().Attributes)...)
-			if resp.Diagnostics.HasError() {
-				return
-			}
-			data.OrgId = types.StringValue(orgID)
-			resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
-			return
-		}
-		if uid, ok := appMap["user_id"].(string); ok && uid == userID && data.Id.IsNull() {
-			resp.Diagnostics.Append(mapResponseToModel(ctx, app, &data, OrganizationInvitationResourceSchema().Attributes)...)
-			if resp.Diagnostics.HasError() {
-				return
-			}
-			data.OrgId = types.StringValue(orgID)
-			resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
-			return
-		}
-	}
-
-	resp.State.RemoveResource(ctx)
+	applyInvitationToModel(inv, &data, orgID)
+	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
 func (r *organizationInvitationResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	// Invitations cannot be updated; changing any field forces replacement.
 	var state, plan OrganizationInvitationResourceModel
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
@@ -134,28 +99,25 @@ func (r *organizationInvitationResource) Update(ctx context.Context, req resourc
 		return
 	}
 
-	// Re-send the invitation with the new values by creating a new one.
+	// Invitations cannot be updated in place; revoke the old one and create a
+	// replacement using the planned values.
+	oldOrgID := state.OrgId.ValueString()
+	oldID := state.Id.ValueString()
+	if oldID != "" {
+		if _, err := r.client.Invitations.RevokeInvitation(ctx, oldOrgID, oldID); err != nil && !isNotFound(err) {
+			resp.Diagnostics.AddError("Failed to revoke old invitation during replacement", err.Error())
+			return
+		}
+	}
+
 	orgID := plan.OrgId.ValueString()
-	body := r.buildCreateBody(plan)
-
-	_, err := r.client.Memberships.CancelInvitation(ctx, state.OrgId.ValueString(), state.UserId.ValueString(), nil)
+	inv, err := r.client.Invitations.CreateInvitation(ctx, orgID, buildInvitationBody(&plan))
 	if err != nil {
-		resp.Diagnostics.AddError("Failed to cancel old invitation during replacement", err.Error())
+		resp.Diagnostics.AddError("Failed to create replacement organization invitation", err.Error())
 		return
 	}
 
-	application, err := r.client.Memberships.InviteMember(ctx, orgID, body)
-	if err != nil {
-		resp.Diagnostics.AddError("Failed to create new organization invitation", err.Error())
-		return
-	}
-
-	resp.Diagnostics.Append(mapResponseToModel(ctx, application, &plan, OrganizationInvitationResourceSchema().Attributes)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
-	plan.OrgId = types.StringValue(orgID)
+	applyInvitationToModel(&inv, &plan, orgID)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
@@ -166,27 +128,81 @@ func (r *organizationInvitationResource) Delete(ctx context.Context, req resourc
 		return
 	}
 
-	_, err := r.client.Memberships.CancelInvitation(ctx, data.OrgId.ValueString(), data.UserId.ValueString(), nil)
+	if data.Id.ValueString() == "" {
+		resp.State.RemoveResource(ctx)
+		return
+	}
+	_, err := r.client.Invitations.RevokeInvitation(ctx, data.OrgId.ValueString(), data.Id.ValueString())
 	if err != nil {
-		var httpErr *memberships.ClientHttpError[struct{}]
-		if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
+		if isNotFound(err) {
 			resp.State.RemoveResource(ctx)
 			return
 		}
-		resp.Diagnostics.AddError("Failed to cancel organization invitation", err.Error())
+		resp.Diagnostics.AddError("Failed to revoke organization invitation", err.Error())
 		return
 	}
 }
 
-func (r *organizationInvitationResource) buildCreateBody(data OrganizationInvitationResourceModel) map[string]any {
-	body := map[string]any{
-		"user": map[string]any{
-			"org_id": data.OrgId.ValueString(),
-		},
-		"role": data.Role.ValueString(),
+func (r *organizationInvitationResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	parts := strings.Split(req.ID, "/")
+	if len(parts) != 2 || parts[0] == "" || parts[1] == "" {
+		resp.Diagnostics.AddError(
+			"Unexpected Import Identifier",
+			fmt.Sprintf("Expected import identifier with format: org_id/invitation_id. Got: %q", req.ID),
+		)
+		return
 	}
-	if !data.Username.IsNull() && !data.Username.IsUnknown() {
-		body["username"] = data.Username.ValueString()
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("org_id"), parts[0])...)
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), parts[1])...)
+}
+
+func buildInvitationBody(data *OrganizationInvitationResourceModel) map[string]any {
+	return map[string]any{
+		"email": data.Email.ValueString(),
+		"role":  models.AuthV1MembershipRole(data.Role.ValueString()),
 	}
-	return body
+}
+
+func (r *organizationInvitationResource) findInvitation(ctx context.Context, orgID, invitationID string) (*models.AuthV1Invitation, error) {
+	params := &invitations.ListOrganizationInvitationsParams{
+		PageSize: new(int32(100)),
+	}
+	for {
+		listResp, err := r.client.Invitations.ListOrganizationInvitations(ctx, orgID, params)
+		if err != nil {
+			return nil, err
+		}
+		for i := range listResp.Invitations {
+			inv := listResp.Invitations[i]
+			if inv.ID != nil && *inv.ID == invitationID {
+				return &inv, nil
+			}
+		}
+		if listResp.NextPageToken == nil || *listResp.NextPageToken == "" {
+			return nil, nil
+		}
+		params.PageToken = listResp.NextPageToken
+	}
+}
+
+func applyInvitationToModel(inv *models.AuthV1Invitation, data *OrganizationInvitationResourceModel, orgID string) {
+	if inv == nil {
+		return
+	}
+	data.Id = ptrString(inv.ID)
+	data.OrgId = types.StringValue(orgID)
+	data.Email = ptrString(inv.Email)
+	data.Role = ptrString((*string)(inv.Role))
+	data.State = ptrString((*string)(inv.State))
+	if inv.InvitedBy != nil {
+		data.InvitedById = ptrString(inv.InvitedBy.ID)
+		data.InvitedByDisplayName = ptrString(inv.InvitedBy.DisplayName)
+	} else {
+		data.InvitedById = types.StringNull()
+		data.InvitedByDisplayName = types.StringNull()
+	}
+	data.CreatedAt = ptrTime(inv.CreatedAt)
+	data.LastSentAt = ptrTime(inv.LastSentAt)
+	data.ResendAvailableAt = ptrTime(inv.ResendAvailableAt)
+	data.ExpiresAt = ptrTime(inv.ExpiresAt)
 }

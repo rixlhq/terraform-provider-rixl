@@ -2,45 +2,46 @@ package provider
 
 import (
 	"context"
+	"strings"
 
 	"github.com/rixlhq/rixl-go/sdk/memberships"
+	"github.com/rixlhq/rixl-go/sdk/models"
 )
 
 func (r *organizationMemberResource) findMember(ctx context.Context, orgID, userID string) (any, error) {
 	params := &memberships.ListOrganizationMembersParams{
 		Limit: new(int32(100)),
 	}
-	if userID != "" {
-		params.UserUserId = new(userID)
-	}
 
-	listResp, err := r.client.Memberships.ListOrganizationMembers(ctx, orgID, params, nil)
+	listResp, err := r.client.Memberships.ListOrganizationMembers(ctx, orgID, params)
 	if err != nil {
 		return nil, err
 	}
 
 	for i := range listResp.Members {
 		member := listResp.Members[i]
-		memberMap, err := responseToMap(member)
-		if err != nil {
-			continue
-		}
-		if uid, ok := memberMap["user_id"].(string); ok && uid == userID {
+		if member.UserID != nil && *member.UserID == userID {
 			return member, nil
 		}
 	}
 	return nil, nil
 }
 
-func (r *organizationMemberResource) applyState(ctx context.Context, orgID, userID, desiredState string) error {
-	switch desiredState {
-	case "MEMBERSHIP_STATE_SUSPENDED":
-		_, err := r.client.Memberships.SuspendMember(ctx, orgID, userID, nil)
-		return err
-	case "MEMBERSHIP_STATE_ACTIVE":
-		_, err := r.client.Memberships.ReactivateMember(ctx, orgID, userID, nil)
-		return err
-	default:
+func (r *organizationMemberResource) updateMember(ctx context.Context, orgID, userID, role, state string) error {
+	body := map[string]any{}
+	var mask []string
+	if role != "" {
+		body["role"] = models.AuthV1MembershipRole(role)
+		mask = append(mask, "role")
+	}
+	if state != "" {
+		body["state"] = models.AuthV1MembershipState(state)
+		mask = append(mask, "state")
+	}
+	if len(mask) == 0 {
 		return nil
 	}
+	body["update_mask"] = strings.Join(mask, ",")
+	_, err := r.client.Memberships.UpdateMember(ctx, orgID, userID, body)
+	return err
 }

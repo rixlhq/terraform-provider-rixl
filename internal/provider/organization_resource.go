@@ -2,18 +2,20 @@ package provider
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"net/http"
+	"strings"
 
-	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/rixlhq/rixl-go/sdk"
-	"github.com/rixlhq/rixl-go/sdk/memberships"
+	"github.com/rixlhq/rixl-go/sdk/models"
 )
 
-var _ resource.Resource = (*organizationResource)(nil)
+var (
+	_ resource.Resource                = (*organizationResource)(nil)
+	_ resource.ResourceWithImportState = (*organizationResource)(nil)
+)
 
 func NewOrganizationResource() resource.Resource {
 	return &organizationResource{}
@@ -44,9 +46,6 @@ func (r *organizationResource) Configure(_ context.Context, req resource.Configu
 }
 
 func (r *organizationResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
-	// Organizations are not created via this API. This resource adopts an
-	// existing organization into Terraform management by setting the desired
-	// full_name and username.
 	var data OrganizationResourceModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
@@ -54,34 +53,38 @@ func (r *organizationResource) Create(ctx context.Context, req resource.CreateRe
 	}
 
 	orgID := data.OrgId.ValueString()
+	var (
+		org models.AuthV1Organization
+		err error
+	)
 
-	if !data.FullName.IsNull() && !data.FullName.IsUnknown() {
-		body := map[string]any{
-			"user":      map[string]any{"org_id": orgID},
-			"full_name": data.FullName.ValueString(),
+	if orgID == "" {
+		body := models.AuthV1CreateOrganizationRequest{
+			Organization: buildOrganizationPayload(&data),
 		}
-		if _, err := r.client.Memberships.UpdateOrgName(ctx, orgID, body); err != nil {
-			resp.Diagnostics.AddError("Failed to set organization name", err.Error())
+		org, err = r.client.Organizations.CreateOrganization(ctx, body)
+		if err != nil {
+			resp.Diagnostics.AddError("Failed to create organization", err.Error())
 			return
 		}
-	}
-
-	if !data.Username.IsNull() && !data.Username.IsUnknown() {
-		body := map[string]any{
-			"user":     map[string]any{"org_id": orgID},
-			"username": data.Username.ValueString(),
+	} else {
+		changes := organizationChanges(&data, nil)
+		if len(changes) > 0 {
+			org, err = r.updateOrganization(ctx, orgID, changes)
+			if err != nil {
+				resp.Diagnostics.AddError("Failed to update organization", err.Error())
+				return
+			}
+		} else {
+			org, err = r.client.Organizations.GetOrganization(ctx, orgID)
+			if err != nil {
+				resp.Diagnostics.AddError("Failed to read organization", err.Error())
+				return
+			}
 		}
-		if _, err := r.client.Memberships.UpdateOrgUsername(ctx, orgID, body); err != nil {
-			resp.Diagnostics.AddError("Failed to set organization username", err.Error())
-			return
-		}
 	}
 
-	r.readBack(ctx, orgID, &data, &resp.Diagnostics)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
+	applyOrganizationToModel(&org, &data)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
@@ -93,11 +96,17 @@ func (r *organizationResource) Read(ctx context.Context, req resource.ReadReques
 	}
 
 	orgID := data.OrgId.ValueString()
-	r.readBack(ctx, orgID, &data, &resp.Diagnostics)
-	if resp.Diagnostics.HasError() {
+	org, err := r.client.Organizations.GetOrganization(ctx, orgID)
+	if err != nil {
+		if isNotFound(err) {
+			resp.State.RemoveResource(ctx)
+			return
+		}
+		resp.Diagnostics.AddError("Failed to read organization", err.Error())
 		return
 	}
 
+	applyOrganizationToModel(&org, &data)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
@@ -110,34 +119,27 @@ func (r *organizationResource) Update(ctx context.Context, req resource.UpdateRe
 	}
 
 	orgID := plan.OrgId.ValueString()
+	changes := organizationChanges(&plan, &state)
 
-	if state.FullName.ValueString() != plan.FullName.ValueString() && !plan.FullName.IsNull() && !plan.FullName.IsUnknown() {
-		body := map[string]any{
-			"user":      map[string]any{"org_id": orgID},
-			"full_name": plan.FullName.ValueString(),
-		}
-		if _, err := r.client.Memberships.UpdateOrgName(ctx, orgID, body); err != nil {
-			resp.Diagnostics.AddError("Failed to update organization name", err.Error())
+	var (
+		org models.AuthV1Organization
+		err error
+	)
+	if len(changes) > 0 {
+		org, err = r.updateOrganization(ctx, orgID, changes)
+	} else {
+		org, err = r.client.Organizations.GetOrganization(ctx, orgID)
+	}
+	if err != nil {
+		if isNotFound(err) {
+			resp.State.RemoveResource(ctx)
 			return
 		}
-	}
-
-	if state.Username.ValueString() != plan.Username.ValueString() && !plan.Username.IsNull() && !plan.Username.IsUnknown() {
-		body := map[string]any{
-			"user":     map[string]any{"org_id": orgID},
-			"username": plan.Username.ValueString(),
-		}
-		if _, err := r.client.Memberships.UpdateOrgUsername(ctx, orgID, body); err != nil {
-			resp.Diagnostics.AddError("Failed to update organization username", err.Error())
-			return
-		}
-	}
-
-	r.readBack(ctx, orgID, &plan, &resp.Diagnostics)
-	if resp.Diagnostics.HasError() {
+		resp.Diagnostics.AddError("Failed to update organization", err.Error())
 		return
 	}
 
+	applyOrganizationToModel(&org, &plan)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
@@ -150,41 +152,94 @@ func (r *organizationResource) Delete(ctx context.Context, _ resource.DeleteRequ
 	resp.State.RemoveResource(ctx)
 }
 
-// readBack fetches the current organization info via ListMemberships and
-// populates the model with the latest first_name, last_name, and username.
-func (r *organizationResource) readBack(ctx context.Context, orgID string, data *OrganizationResourceModel, diags *diag.Diagnostics) {
-	listResp, err := r.client.Memberships.ListMemberships(ctx, &memberships.ListMembershipsParams{
-		Limit: new(int32(100)),
-	}, nil)
-	if err != nil {
-		var httpErr *memberships.ClientHttpError[struct{}]
-		if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
-			diags.AddWarning("Organization not found", fmt.Sprintf("Organization %s not found in memberships", orgID))
+func (r *organizationResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	parts := strings.Split(req.ID, "/")
+	orgID := req.ID
+	if len(parts) == 2 {
+		orgID = parts[0]
+	}
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("org_id"), orgID)...)
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), orgID)...)
+}
+
+func buildOrganizationPayload(data *OrganizationResourceModel) *models.AuthV1Organization {
+	org := &models.AuthV1Organization{}
+	if !data.FullName.IsNull() && !data.FullName.IsUnknown() {
+		org.Name = new(data.FullName.ValueString())
+	}
+	if !data.Username.IsNull() && !data.Username.IsUnknown() {
+		org.Slug = new(data.Username.ValueString())
+	}
+	if !data.ImageId.IsNull() && !data.ImageId.IsUnknown() {
+		org.ImageID = new(data.ImageId.ValueString())
+	}
+	return org
+}
+
+// organizationChanges returns a map of organization fields to update. When
+// state is nil (adoption during Create), all configured fields are sent.
+func organizationChanges(plan, state *OrganizationResourceModel) map[string]any {
+	payload := map[string]any{}
+	var mask []string
+
+	addString := func(name string, planVal, stateVal types.String) {
+		if planVal.IsNull() || planVal.IsUnknown() {
 			return
 		}
-		diags.AddError("Failed to list memberships", err.Error())
+		if state != nil && planVal.Equal(stateVal) {
+			return
+		}
+		payload[name] = planVal.ValueString()
+		mask = append(mask, name)
+	}
+	if state == nil {
+		addString("name", plan.FullName, types.StringNull())
+		addString("slug", plan.Username, types.StringNull())
+		addString("image_id", plan.ImageId, types.StringNull())
+	} else {
+		addString("name", plan.FullName, state.FullName)
+		addString("slug", plan.Username, state.Username)
+		addString("image_id", plan.ImageId, state.ImageId)
+	}
+
+	if len(mask) == 0 {
+		return nil
+	}
+	payload["update_mask"] = strings.Join(mask, ",")
+	return payload
+}
+
+func (r *organizationResource) updateOrganization(ctx context.Context, orgID string, changes map[string]any) (models.AuthV1Organization, error) {
+	organization := map[string]any{}
+	if name, ok := changes["name"]; ok {
+		organization["name"] = name
+	}
+	if slug, ok := changes["slug"]; ok {
+		organization["slug"] = slug
+	}
+	if imageID, ok := changes["image_id"]; ok {
+		organization["image_id"] = imageID
+	}
+	body := map[string]any{
+		"organization": organization,
+		"update_mask":  changes["update_mask"],
+	}
+	return r.client.Organizations.UpdateOrganization(ctx, orgID, body)
+}
+
+func applyOrganizationToModel(org *models.AuthV1Organization, data *OrganizationResourceModel) {
+	if org == nil {
 		return
 	}
-
-	for i := range listResp.Memberships {
-		m := listResp.Memberships[i]
-		if m.OrgID != nil && *m.OrgID == orgID {
-			data.OrgId = types.StringValue(orgID)
-			if m.OrganizationFirstName != nil {
-				data.FirstName = types.StringValue(*m.OrganizationFirstName)
-			}
-			if m.OrganizationLastName != nil {
-				data.LastName = types.StringValue(*m.OrganizationLastName)
-			}
-			if m.OrganizationUsername != nil {
-				data.Username = types.StringValue(*m.OrganizationUsername)
-			}
-			if data.Id.IsNull() || data.Id.IsUnknown() {
-				data.Id = types.StringValue(orgID)
-			}
-			return
-		}
+	data.Id = ptrString(org.ID)
+	if data.OrgId.IsNull() || data.OrgId.IsUnknown() || data.OrgId.ValueString() == "" {
+		data.OrgId = ptrString(org.ID)
 	}
-
-	diags.AddWarning("Organization not found", fmt.Sprintf("Organization %s not found in current user's memberships", orgID))
+	data.FullName = ptrString(org.Name)
+	data.Username = ptrString(org.Slug)
+	data.ImageId = ptrString(org.ImageID)
+	data.Personal = ptrBool(org.Personal)
+	data.Internal = ptrBool(org.Internal)
+	data.State = ptrString((*string)(org.State))
+	data.CreatedAt = ptrTime(org.CreatedAt)
 }

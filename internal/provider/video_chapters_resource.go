@@ -24,25 +24,23 @@ import (
 // the full videos.v1.VideoChapters set, which maps naturally onto
 // collection-state refresh.
 //
-// SDK quirk (verified against rixl-go v0.7.0 sdk/chapters/chapters.gen.go):
-// UpdateVideoChapters is a DELETE request on the collection path
-// (/media/v1/projects/{project_id}/videos/{video_id}/chapters) with a nil
-// body — NOT a DELETE-with-body. The chapter identity travels as query
-// parameters (chapters.title, chapters.start_time_sec), so one call carries at
-// most one chapter and the resource issues one call per chapter.
+// SDK API (verified against rixl-go v0.10.0 sdk/chapters/chapters.gen.go):
+// UpdateVideoChapters is a PUT request on the collection path
+// (/media/v1/projects/{project_id}/videos/{video_id}/chapters) accepting the
+// complete ordered chapters list in the request body. UpdateVideoChapters2 is
+// the DELETE request on the same collection path accepting chapters.title and
+// chapters.start_time_sec as query parameters (float64, preserving fractional
+// positions such as 12.5). DeleteVideoChapter takes an integer path segment and
+// cannot represent fractional positions.
 //
 // Delete semantics:
-//   - Resource Delete is delete-all: the API offers no delete-all endpoint for
-//     chapters, so Delete iterates over the chapters in state and removes each
-//     one via UpdateVideoChapters (DELETE .../chapters?chapters.start_time_sec=...)
-//     which accepts float64 and preserves fractional positions (e.g. 12.5).
-//   - Resource Update diffs desired vs prior state: chapters present in state
-//     but absent from plan are removed via UpdateVideoChapters DELETE, then every
-//     planned chapter is upserted via UpdateVideoChapters.
+//   - Resource Create and Update replace the full chapter list atomically with PUT.
+//   - Resource Delete is delete-all: Delete iterates over the chapters in state
+//     and removes each one via UpdateVideoChapters2 DELETE .../chapters?chapters.start_time_sec=...
 //   - An empty chapters list is valid and converges to zero remote chapters
 //     while keeping the (empty) resource in state.
 //   - 404s encountered while deleting are treated as already-converged, not
-//     errors; a 404 on Read removes the resource from state.
+//     errors; a 404 on Read/Update removes the resource from state.
 
 var _ resource.Resource = (*videoChaptersResource)(nil)
 
@@ -91,27 +89,13 @@ func (r *videoChaptersResource) Create(ctx context.Context, req resource.CreateR
 		return
 	}
 
-	var createdStarts []float64
-	for i := range planned {
-		if _, err := r.upsertVideoChapter(ctx, projectID, videoID, planned[i]); err != nil {
-			resp.Diagnostics.AddError("Failed to create video chapters", err.Error())
-			r.cleanupChapters(ctx, projectID, videoID, createdStarts)
-			return
-		}
-		if planned[i].StartTimeSec != nil {
-			createdStarts = append(createdStarts, *planned[i].StartTimeSec)
-		}
-	}
-
-	got, err := r.client.Chapters.GetVideoChapters(ctx, projectID, videoID)
+	got, err := r.applyVideoChapters(ctx, projectID, videoID, planned)
 	if err != nil {
-		resp.Diagnostics.AddError("Failed to read video chapters after create", err.Error())
-		r.cleanupChapters(ctx, projectID, videoID, createdStarts)
+		resp.Diagnostics.AddError("Failed to create video chapters", err.Error())
 		return
 	}
 	resp.Diagnostics.Append(mapResponseToModel(ctx, got, &data, VideoChaptersResourceSchema().Attributes)...)
 	if resp.Diagnostics.HasError() {
-		r.cleanupChapters(ctx, projectID, videoID, createdStarts)
 		return
 	}
 
@@ -124,12 +108,6 @@ func (r *videoChaptersResource) Create(ctx context.Context, req resource.CreateR
 	}
 	resp.Diagnostics.Append(normalizeVideoChapters(ctx, &data)...)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
-}
-
-func (r *videoChaptersResource) cleanupChapters(ctx context.Context, projectID, videoID string, starts []float64) {
-	for _, start := range starts {
-		_ = r.deleteVideoChapter(ctx, projectID, videoID, start)
-	}
 }
 
 func (r *videoChaptersResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -197,29 +175,15 @@ func (r *videoChaptersResource) Update(ctx context.Context, req resource.UpdateR
 		return
 	}
 
-	for _, start := range staleChapterStarts(current, planned) {
-		if err := r.deleteVideoChapter(ctx, projectID, videoID, start); err != nil {
-			if isVideoChaptersNotFound(err) {
-				continue
-			}
-			resp.Diagnostics.AddError("Failed to remove stale video chapter", err.Error())
-			return
-		}
-	}
-	for i := range planned {
-		if _, err := r.upsertVideoChapter(ctx, projectID, videoID, planned[i]); err != nil {
-			resp.Diagnostics.AddError("Failed to update video chapters", err.Error())
-			return
-		}
-	}
+	_ = current // full-list PUT replaces the chapter collection atomically
 
-	got, err := r.client.Chapters.GetVideoChapters(ctx, projectID, videoID)
+	got, err := r.applyVideoChapters(ctx, projectID, videoID, planned)
 	if err != nil {
 		if isVideoChaptersNotFound(err) {
 			resp.State.RemoveResource(ctx)
 			return
 		}
-		resp.Diagnostics.AddError("Failed to read video chapters after update", err.Error())
+		resp.Diagnostics.AddError("Failed to update video chapters", err.Error())
 		return
 	}
 	resp.Diagnostics.Append(mapResponseToModel(ctx, got, data, VideoChaptersResourceSchema().Attributes)...)
@@ -266,26 +230,28 @@ func (r *videoChaptersResource) Delete(ctx context.Context, req resource.DeleteR
 	}
 }
 
-func (r *videoChaptersResource) upsertVideoChapter(ctx context.Context, projectID, videoID string, c models.VideosV1Chapter) (models.VideosV1VideoChapters, error) {
-	params := &chapters.UpdateVideoChaptersParams{
-		ChaptersTitle:        c.Title,
-		ChaptersStartTimeSec: c.StartTimeSec,
+// applyVideoChapters replaces the full chapter list using the collection PUT
+// endpoint. The new API accepts the entire ordered list in one request, which
+// makes creates and updates atomic.
+func (r *videoChaptersResource) applyVideoChapters(ctx context.Context, projectID, videoID string, list []models.VideosV1Chapter) (models.VideosV1VideoChapters, error) {
+	body := map[string]any{
+		"chapters": list,
 	}
-	return r.client.Chapters.UpdateVideoChapters(ctx, projectID, videoID, params)
+	return r.client.Chapters.UpdateVideoChapters(ctx, projectID, videoID, body)
 }
 
 func (r *videoChaptersResource) deleteVideoChapter(ctx context.Context, projectID, videoID string, startTimeSec float64) error {
-	// UpdateVideoChapters is a DELETE request on the collection path
+	// UpdateVideoChapters2 is the DELETE request on the collection path
 	// (/media/v1/projects/{project_id}/videos/{video_id}/chapters) that accepts
-	// ChaptersStartTimeSec as float64, preserving fractional positions (such as 12.5).
-	params := &chapters.UpdateVideoChaptersParams{
+	// chapters.start_time_sec as float64, preserving fractional positions (such as 12.5).
+	params := &chapters.UpdateVideoChapters2Params{
 		ChaptersStartTimeSec: &startTimeSec,
 	}
-	_, err := r.client.Chapters.UpdateVideoChapters(ctx, projectID, videoID, params)
+	_, err := r.client.Chapters.UpdateVideoChapters2(ctx, projectID, videoID, params)
 	return err
 }
 
 func isVideoChaptersNotFound(err error) bool {
-	var httpErr *chapters.ClientHttpError[struct{}]
+	var httpErr *chapters.ClientHttpError[models.Error]
 	return errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound
 }

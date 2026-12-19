@@ -2,12 +2,12 @@
 subcategory: "Organizations & Collaboration"
 page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
 description: |-
-  {{ if .Description }}{{ .Description | plainmarkdown | trimspace }}{{ else }}Verifies membership existence and role status for a specific user in an organization.{{ end }}
+  {{ if .Description }}{{ .Description | plainmarkdown | trimspace }}{{ else }}Checks whether the authenticated user is a member of an organization and whether the organization is internal.{{ end }}
 ---
 
 # {{.Name}} ({{.Type}})
 
-{{ if .Description }}{{ .Description | trimspace }}{{ else }}Verifies membership existence and role status for a specific user in an organization.{{ end }}
+{{ if .Description }}{{ .Description | trimspace }}{{ else }}Checks whether the authenticated user is a member of an organization and whether the organization is internal.{{ end }}
 
 {{ if .HasExample -}}
 ## Example Usage

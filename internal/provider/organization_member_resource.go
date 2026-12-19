@@ -70,25 +70,17 @@ func (r *organizationMemberResource) Create(ctx context.Context, req resource.Cr
 		return
 	}
 
-	// Update role if different from desired.
+	role := ""
 	if !data.Role.IsNull() && !data.Role.IsUnknown() {
-		body := map[string]any{
-			"user":    map[string]any{"org_id": orgID},
-			"user_id": userID,
-			"role":    data.Role.ValueString(),
-		}
-		if _, err := r.client.Memberships.UpdateMemberRole(ctx, orgID, userID, body); err != nil {
-			resp.Diagnostics.AddError("Failed to update member role", err.Error())
-			return
-		}
+		role = data.Role.ValueString()
 	}
-
-	// Update state if specified.
+	state := ""
 	if !data.State.IsNull() && !data.State.IsUnknown() {
-		if err := r.applyState(ctx, orgID, userID, data.State.ValueString()); err != nil {
-			resp.Diagnostics.AddError("Failed to update member state", err.Error())
-			return
-		}
+		state = data.State.ValueString()
+	}
+	if err := r.updateMember(ctx, orgID, userID, role, state); err != nil {
+		resp.Diagnostics.AddError("Failed to update organization member", err.Error())
+		return
 	}
 
 	// Re-read to populate all computed fields.
@@ -155,25 +147,17 @@ func (r *organizationMemberResource) Update(ctx context.Context, req resource.Up
 	orgID := plan.OrgId.ValueString()
 	userID := plan.UserId.ValueString()
 
-	// Update role if changed.
+	role := ""
 	if state.Role.ValueString() != plan.Role.ValueString() && !plan.Role.IsNull() && !plan.Role.IsUnknown() {
-		body := map[string]any{
-			"user":    map[string]any{"org_id": orgID},
-			"user_id": userID,
-			"role":    plan.Role.ValueString(),
-		}
-		if _, err := r.client.Memberships.UpdateMemberRole(ctx, orgID, userID, body); err != nil {
-			resp.Diagnostics.AddError("Failed to update member role", err.Error())
-			return
-		}
+		role = plan.Role.ValueString()
 	}
-
-	// Update state if changed.
+	memberState := ""
 	if state.State.ValueString() != plan.State.ValueString() && !plan.State.IsNull() && !plan.State.IsUnknown() {
-		if err := r.applyState(ctx, orgID, userID, plan.State.ValueString()); err != nil {
-			resp.Diagnostics.AddError("Failed to update member state", err.Error())
-			return
-		}
+		memberState = plan.State.ValueString()
+	}
+	if err := r.updateMember(ctx, orgID, userID, role, memberState); err != nil {
+		resp.Diagnostics.AddError("Failed to update organization member", err.Error())
+		return
 	}
 
 	// Re-read to get the final state.
@@ -205,7 +189,7 @@ func (r *organizationMemberResource) Delete(ctx context.Context, req resource.De
 		return
 	}
 
-	_, err := r.client.Memberships.RemoveMember(ctx, data.OrgId.ValueString(), data.UserId.ValueString(), nil)
+	_, err := r.client.Memberships.RemoveMember(ctx, data.OrgId.ValueString(), data.UserId.ValueString())
 	if err != nil {
 		if isNotFound(err) {
 			resp.State.RemoveResource(ctx)
