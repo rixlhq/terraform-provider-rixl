@@ -147,15 +147,21 @@ func VideoChaptersResourceSchema() schema.Schema {
 		MarkdownDescription: "Manages navigation chapters for a Rixl video, enabling interactive timeline seek points.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
-				Computed: true,
+				Computed:            true,
+				Description:         "Composite identifier of the video chapters collection (project_id/video_id).",
+				MarkdownDescription: "Composite identifier of the video chapters collection (`project_id/video_id`).",
 			},
 			"project_id": schema.StringAttribute{
-				Required:      true,
-				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				Required:            true,
+				Description:         "Identifier of the project that owns the video.",
+				MarkdownDescription: "Identifier of the project that owns the video.",
+				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"video_id": schema.StringAttribute{
-				Required:      true,
-				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				Required:            true,
+				Description:         "Identifier of the video to attach chapters to.",
+				MarkdownDescription: "Identifier of the video to attach chapters to.",
+				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"chapters": schema.ListNestedAttribute{
 				Description:         "List of chapters for the video, sorted ascending by start_time_sec with unique start times.",
@@ -164,10 +170,14 @@ func VideoChaptersResourceSchema() schema.Schema {
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"title": schema.StringAttribute{
-							Required: true,
+							Required:            true,
+							Description:         "Display title of the chapter.",
+							MarkdownDescription: "Display title of the chapter.",
 						},
 						"start_time_sec": schema.Float64Attribute{
-							Required: true,
+							Required:            true,
+							Description:         "Chapter start offset from the beginning of the video, in seconds.",
+							MarkdownDescription: "Chapter start offset from the beginning of the video, in seconds.",
 						},
 					},
 				},
