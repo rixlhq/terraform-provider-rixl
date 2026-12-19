@@ -20,7 +20,6 @@ Fetches identity details and account attributes of the currently authenticated p
 
 ### Read-Only
 
-- `active_org_id` (String)
 - `country_code` (String)
 - `email` (String)
 - `email_verified` (Boolean)
@@ -29,10 +28,10 @@ Fetches identity details and account attributes of the currently authenticated p
 - `image_id` (String)
 - `image_url` (String)
 - `language_code` (String)
+- `last_active_org_id` (String)
 - `last_name` (String)
 - `permissions` (List of String)
 - `policies` (Attributes List) (see [below for nested schema](#nestedatt--policies))
-- `username` (String)
 
 <a id="nestedatt--policies"></a>
 ### Nested Schema for `policies`

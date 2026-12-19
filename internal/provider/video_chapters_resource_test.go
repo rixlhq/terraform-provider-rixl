@@ -79,43 +79,6 @@ func TestVideoChaptersIDScopesVideoUnderProject(t *testing.T) {
 	}
 }
 
-func TestVideoChaptersStaleStartsFindsRemovedChaptersForDeleteOne(t *testing.T) {
-	current := []models.VideosV1Chapter{
-		{Title: new("Intro"), StartTimeSec: new(0.0)},
-		{Title: new("Main"), StartTimeSec: new(12.5)},
-		{Title: new("Outro"), StartTimeSec: new(60.0)},
-	}
-	planned := []models.VideosV1Chapter{
-		{Title: new("Intro"), StartTimeSec: new(0.0)},
-		{Title: new("Main v2"), StartTimeSec: new(12.5)},
-	}
-
-	stale := staleChapterStarts(current, planned)
-	if len(stale) != 1 || stale[0] != 60 {
-		t.Fatalf("expected only start 60 to be deleted one-by-one, got %v", stale)
-	}
-}
-
-func TestVideoChaptersEmptyPlanDeletesAllRemoteChapters(t *testing.T) {
-	current := []models.VideosV1Chapter{
-		{Title: new("Intro"), StartTimeSec: new(0.0)},
-		{Title: new("Outro"), StartTimeSec: new(60.0)},
-	}
-
-	stale := staleChapterStarts(current, nil)
-	if len(stale) != 2 {
-		t.Fatalf("empty plan should delete every remote chapter, got %v", stale)
-	}
-}
-
-func TestVideoChaptersDeleteAllSkipsChaptersWithoutStartTime(t *testing.T) {
-	current := []models.VideosV1Chapter{{Title: new("Untitled")}}
-
-	if stale := staleChapterStarts(current, nil); len(stale) != 0 {
-		t.Fatalf("chapters without a start time cannot be addressed by delete-one, got %v", stale)
-	}
-}
-
 func TestVideoChaptersFlattenSortsByStartTimeForStableState(t *testing.T) {
 	ctx := context.Background()
 	in := []models.VideosV1Chapter{

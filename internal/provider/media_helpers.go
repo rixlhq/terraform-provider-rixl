@@ -40,7 +40,7 @@ func commonV1FileToObject(f *models.CommonV1File) (types.Object, diag.Diagnostic
 		"id":         ptrString(f.ID),
 		"name":       ptrString(f.Name),
 		"project_id": ptrString(f.ProjectID),
-		"size":       ptrInt64(f.Size),
+		"size":       ptrInt64String(f.Size),
 		"status":     status,
 		"updated_at": ptrTime(f.UpdatedAt),
 		"url":        ptrString(f.URL),
@@ -130,11 +130,11 @@ func isTransientWaitError(err error) bool {
 		return true
 	}
 
-	if imgErr, ok := errors.AsType[*images.ClientHttpError[struct{}]](err); ok {
+	if imgErr, ok := errors.AsType[*images.ClientHttpError[models.Error]](err); ok {
 		return imgErr.StatusCode == http.StatusNotFound || imgErr.StatusCode >= 500
 	}
 
-	if vidErr, ok := errors.AsType[*videos.ClientHttpError[struct{}]](err); ok {
+	if vidErr, ok := errors.AsType[*videos.ClientHttpError[models.Error]](err); ok {
 		return vidErr.StatusCode == http.StatusNotFound || vidErr.StatusCode >= 500
 	}
 

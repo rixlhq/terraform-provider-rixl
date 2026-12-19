@@ -15,16 +15,13 @@ func TestPostsDataSourceMapMedia(t *testing.T) {
 	imageID := "img-1"
 
 	post := models.PostsV1Post{
-		ID:                &id,
-		FeedID:            &feedID,
-		Type:              (*models.CommonV1MediaType)(new("MEDIA_TYPE_IMAGE")),
-		PostsV1PostAllOf1: &models.PostsV1PostAllOf1{},
-	}
-	_ = post.PostsV1PostAllOf1.FromPostsV1PostAllOf1OneOf0(models.PostsV1PostAllOf1OneOf0{
-		Image: models.ImagesV1Image{
+		ID:     &id,
+		FeedID: &feedID,
+		Type:   (*models.CommonV1MediaType)(new("MEDIA_TYPE_IMAGE")),
+		Image: &models.ImagesV1Image{
 			ID: &imageID,
 		},
-	})
+	}
 
 	res := models.PostsV1ListPostsResponse{
 		Posts: []models.PostsV1Post{post},

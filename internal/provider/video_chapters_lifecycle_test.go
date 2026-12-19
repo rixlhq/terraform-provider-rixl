@@ -2,6 +2,7 @@ package provider
 
 import (
 	"context"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -148,25 +149,16 @@ func TestVideoChaptersDeletePreservesFractionalPosition(t *testing.T) {
 	}
 }
 
-func TestVideoChaptersCreateCompensatesOnUpsertFailure(t *testing.T) {
-	var deletedStarts []string
-	callCount := 0
+func TestVideoChaptersCreateReplacesCollection(t *testing.T) {
+	var gotMethod, gotPath, gotBody string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method == http.MethodDelete && r.URL.Query().Get("chapters.title") == "" {
-			deletedStarts = append(deletedStarts, r.URL.Query().Get("chapters.start_time_sec"))
-			w.WriteHeader(http.StatusOK)
-			_, _ = w.Write([]byte(`{}`))
-			return
-		}
-		callCount++
-		// First upsert succeeds, second upsert fails with 500
-		if callCount == 1 {
-			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(http.StatusOK)
-			_, _ = w.Write([]byte(`{}`))
-		} else {
-			http.Error(w, "server error", http.StatusInternalServerError)
-		}
+		gotMethod = r.Method
+		gotPath = r.URL.Path
+		body, _ := io.ReadAll(r.Body)
+		gotBody = string(body)
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"video_id":"v1","chapters":[{"title":"Intro","start_time_sec":0},{"title":"Main","start_time_sec":12.5}]}`))
 	}))
 	defer srv.Close()
 
@@ -217,12 +209,17 @@ func TestVideoChaptersCreateCompensatesOnUpsertFailure(t *testing.T) {
 	}
 
 	r.Create(ctx, req, resp)
-
-	if !resp.Diagnostics.HasError() {
-		t.Fatal("expected Create to fail with error")
+	if resp.Diagnostics.HasError() {
+		t.Fatalf("unexpected create error: %v", resp.Diagnostics)
 	}
-	// The first chapter (0.0) should have been compensated (deleted)
-	if len(deletedStarts) != 1 || deletedStarts[0] != "0" {
-		t.Fatalf("expected compensation delete for chapter 0, got %v", deletedStarts)
+
+	if gotMethod != http.MethodPut {
+		t.Errorf("expected PUT method, got %q", gotMethod)
+	}
+	if gotPath != "/media/v1/projects/p1/videos/v1/chapters" {
+		t.Errorf("expected chapters path, got %q", gotPath)
+	}
+	if !strings.Contains(gotBody, `"Intro"`) || !strings.Contains(gotBody, `"Main"`) {
+		t.Errorf("expected PUT body to contain both chapters, got %s", gotBody)
 	}
 }

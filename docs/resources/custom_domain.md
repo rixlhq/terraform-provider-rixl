@@ -37,8 +37,8 @@ resource "rixl_custom_domain" "stream" {
 
 Read-Only:
 
-- `auto_join` (Boolean)
 - `pending` (Attributes) (see [below for nested schema](#nestedatt--status--pending))
+- `suggest_join` (Boolean)
 - `verified` (Attributes) (see [below for nested schema](#nestedatt--status--verified))
 
 <a id="nestedatt--status--pending"></a>

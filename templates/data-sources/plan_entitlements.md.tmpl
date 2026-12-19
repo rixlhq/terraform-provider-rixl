@@ -1,0 +1,18 @@
+---
+subcategory: "Billing & Subscriptions"
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+description: |-
+  Retrieves the feature entitlements and limits included in the current plan.
+---
+
+# {{.Name}} ({{.Type}})
+
+Retrieves the feature entitlements and limits included in the current plan.
+
+{{ if .HasExample -}}
+## Example Usage
+
+{{ tffile .ExampleFile }}
+{{- end }}
+
+{{ .SchemaMarkdown | trimspace }}

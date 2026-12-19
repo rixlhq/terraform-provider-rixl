@@ -147,6 +147,7 @@ func (p *rixlProvider) Resources(_ context.Context) []func() resource.Resource {
 		NewSubtitleResource,
 		NewVideoChaptersResource,
 		NewVideoResource,
+		NewWebhookEndpointResource,
 	}
 }
 
@@ -176,7 +177,9 @@ func (p *rixlProvider) DataSources(_ context.Context) []func() datasource.DataSo
 		NewInternalMembershipInfoDataSource,
 		NewInvoicesDataSource,
 		NewLanguagesDataSource,
-		NewMembershipApplicationsDataSource,
+		NewOrganizationActivityDataSource,
+		NewOrganizationInvitationsDataSource,
+		NewPlanEntitlementsDataSource,
 		NewMembershipsDataSource,
 		NewOrganizationMembersDataSource,
 		NewPasskeysDataSource,
@@ -207,6 +210,7 @@ func (p *rixlProvider) DataSources(_ context.Context) []func() datasource.DataSo
 		NewTopVideosDataSource,
 		NewUserDataSource,
 		NewUserInfoDataSource,
+		NewUsageStatusDataSource,
 		NewUserPoliciesDataSource,
 		NewVideoDataSource,
 		NewVideoHeatmapDataSource,

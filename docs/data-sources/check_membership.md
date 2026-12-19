@@ -18,10 +18,6 @@ Verifies membership existence and role status for a specific user in an organiza
 
 - `org_id` (String)
 
-### Optional
-
-- `user_id` (String) The user_id query parameter.
-
 ### Read-Only
 
 - `is_internal_org` (Boolean)

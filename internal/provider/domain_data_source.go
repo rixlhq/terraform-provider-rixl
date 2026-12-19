@@ -37,7 +37,7 @@ func DomainDataSourceSchema(_ context.Context) schema.Schema {
 			"status": schema.SingleNestedAttribute{
 				Computed: true,
 				Attributes: map[string]schema.Attribute{
-					"auto_join": schema.BoolAttribute{
+					"suggest_join": schema.BoolAttribute{
 						Computed: true,
 					},
 					"pending": schema.SingleNestedAttribute{

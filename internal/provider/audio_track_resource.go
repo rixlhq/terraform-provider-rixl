@@ -121,7 +121,7 @@ func (r *audioTrackResource) Read(ctx context.Context, req resource.ReadRequest,
 
 	audioTrack, err := r.readAudioTrackByID(ctx, data.VideoId.ValueString(), data.Id.ValueString())
 	if err != nil {
-		var httpErr *audiotracks.ClientHttpError[struct{}]
+		var httpErr *audiotracks.ClientHttpError[models.Error]
 		if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
 			resp.State.RemoveResource(ctx)
 			return
@@ -157,7 +157,7 @@ func (r *audioTrackResource) Update(ctx context.Context, req resource.UpdateRequ
 
 	audioTrack, err := r.readAudioTrackByID(ctx, data.VideoId.ValueString(), data.Id.ValueString())
 	if err != nil {
-		var httpErr *audiotracks.ClientHttpError[struct{}]
+		var httpErr *audiotracks.ClientHttpError[models.Error]
 		if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
 			resp.State.RemoveResource(ctx)
 			return
@@ -182,7 +182,7 @@ func (r *audioTrackResource) Delete(ctx context.Context, req resource.DeleteRequ
 	}
 
 	if _, err := r.client.AudioTracks.DeleteAudioTrack(ctx, data.ProjectId.ValueString(), data.VideoId.ValueString(), data.Id.ValueString()); err != nil {
-		var httpErr *audiotracks.ClientHttpError[struct{}]
+		var httpErr *audiotracks.ClientHttpError[models.Error]
 		if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
 			resp.State.RemoveResource(ctx)
 			return

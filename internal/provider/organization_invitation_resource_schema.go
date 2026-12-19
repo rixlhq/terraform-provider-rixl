@@ -9,8 +9,8 @@ import (
 
 func OrganizationInvitationResourceSchema() schema.Schema {
 	return schema.Schema{
-		Description:         "Manages member invitations to a Rixl organization.",
-		MarkdownDescription: "Manages member invitations to a Rixl organization.",
+		Description:         "Manages email invitations to join a Rixl organization.",
+		MarkdownDescription: "Manages email invitations to join a Rixl organization.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed: true,
@@ -19,11 +19,8 @@ func OrganizationInvitationResourceSchema() schema.Schema {
 				Required:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
-			"user_id": schema.StringAttribute{
-				Computed: true,
-			},
-			"username": schema.StringAttribute{
-				Optional:      true,
+			"email": schema.StringAttribute{
+				Required:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"role": schema.StringAttribute{
@@ -33,22 +30,22 @@ func OrganizationInvitationResourceSchema() schema.Schema {
 			"state": schema.StringAttribute{
 				Computed: true,
 			},
-			"organization_username": schema.StringAttribute{
+			"invited_by_id": schema.StringAttribute{
 				Computed: true,
 			},
-			"organization_first_name": schema.StringAttribute{
-				Computed: true,
-			},
-			"organization_last_name": schema.StringAttribute{
+			"invited_by_display_name": schema.StringAttribute{
 				Computed: true,
 			},
 			"created_at": schema.StringAttribute{
 				Computed: true,
 			},
-			"decided_at": schema.StringAttribute{
+			"last_sent_at": schema.StringAttribute{
 				Computed: true,
 			},
-			"invitation_expires_at": schema.StringAttribute{
+			"resend_available_at": schema.StringAttribute{
+				Computed: true,
+			},
+			"expires_at": schema.StringAttribute{
 				Computed: true,
 			},
 		},
@@ -56,16 +53,15 @@ func OrganizationInvitationResourceSchema() schema.Schema {
 }
 
 type OrganizationInvitationResourceModel struct {
-	Id                    types.String `tfsdk:"id"`
-	OrgId                 types.String `tfsdk:"org_id"`
-	UserId                types.String `tfsdk:"user_id"`
-	Username              types.String `tfsdk:"username"`
-	Role                  types.String `tfsdk:"role"`
-	State                 types.String `tfsdk:"state"`
-	OrganizationUsername  types.String `tfsdk:"organization_username"`
-	OrganizationFirstName types.String `tfsdk:"organization_first_name"`
-	OrganizationLastName  types.String `tfsdk:"organization_last_name"`
-	CreatedAt             types.String `tfsdk:"created_at"`
-	DecidedAt             types.String `tfsdk:"decided_at"`
-	InvitationExpiresAt   types.String `tfsdk:"invitation_expires_at"`
+	Id                   types.String `tfsdk:"id"`
+	OrgId                types.String `tfsdk:"org_id"`
+	Email                types.String `tfsdk:"email"`
+	Role                 types.String `tfsdk:"role"`
+	State                types.String `tfsdk:"state"`
+	InvitedById          types.String `tfsdk:"invited_by_id"`
+	InvitedByDisplayName types.String `tfsdk:"invited_by_display_name"`
+	CreatedAt            types.String `tfsdk:"created_at"`
+	LastSentAt           types.String `tfsdk:"last_sent_at"`
+	ResendAvailableAt    types.String `tfsdk:"resend_available_at"`
+	ExpiresAt            types.String `tfsdk:"expires_at"`
 }

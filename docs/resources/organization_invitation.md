@@ -2,20 +2,20 @@
 subcategory: "Organizations & Collaboration"
 page_title: "rixl_organization_invitation Resource - rixl"
 description: |-
-  Manages member invitations to a Rixl organization.
+  Manages email invitations to join a Rixl organization.
 ---
 
 # rixl_organization_invitation (Resource)
 
-Manages member invitations to a Rixl organization.
+Manages email invitations to join a Rixl organization.
 
 ## Example Usage
 
 ```terraform
 resource "rixl_organization_invitation" "engineer" {
-  org_id   = var.rixl_org_id
-  username = "engineer"
-  role     = "ORGANIZATION_ROLE_MEMBER"
+  org_id = var.rixl_org_id
+  email  = "engineer@example.com"
+  role   = "MEMBERSHIP_ROLE_MEMBER"
 }
 ```
 
@@ -24,22 +24,18 @@ resource "rixl_organization_invitation" "engineer" {
 
 ### Required
 
+- `email` (String)
 - `org_id` (String)
 - `role` (String)
-
-### Optional
-
-- `username` (String)
 
 ### Read-Only
 
 - `created_at` (String)
-- `decided_at` (String)
+- `expires_at` (String)
 - `id` (String) The ID of this resource.
-- `invitation_expires_at` (String)
-- `organization_first_name` (String)
-- `organization_last_name` (String)
-- `organization_username` (String)
+- `invited_by_display_name` (String)
+- `invited_by_id` (String)
+- `last_sent_at` (String)
+- `resend_available_at` (String)
 - `state` (String)
-- `user_id` (String)
 

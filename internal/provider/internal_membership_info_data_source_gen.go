@@ -4,9 +4,9 @@ package provider
 
 import (
 	"context"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 func InternalMembershipInfoDataSourceSchema(ctx context.Context) schema.Schema {
@@ -15,10 +15,8 @@ func InternalMembershipInfoDataSourceSchema(ctx context.Context) schema.Schema {
 			"email": schema.StringAttribute{
 				Computed: true,
 			},
-			"org_id": schema.StringAttribute{
-				Required:            true,
-				Description:         "",
-				MarkdownDescription: "",
+			"email_verified": schema.BoolAttribute{
+				Computed: true,
 			},
 			"user_id": schema.StringAttribute{
 				Optional:            true,
@@ -31,7 +29,7 @@ func InternalMembershipInfoDataSourceSchema(ctx context.Context) schema.Schema {
 }
 
 type InternalMembershipInfoDataSourceModel struct {
-	Email  types.String `tfsdk:"email"`
-	OrgId  types.String `tfsdk:"org_id"`
-	UserId types.String `tfsdk:"user_id"`
+	Email         types.String `tfsdk:"email"`
+	EmailVerified types.Bool   `tfsdk:"email_verified"`
+	UserId        types.String `tfsdk:"user_id"`
 }

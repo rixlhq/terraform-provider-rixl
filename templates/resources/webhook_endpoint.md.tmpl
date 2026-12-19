@@ -1,0 +1,18 @@
+---
+subcategory: "Organizations & Collaboration"
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+description: |-
+  Manages a project webhook endpoint that receives signed Rixl events.
+---
+
+# {{.Name}} ({{.Type}})
+
+Manages a project webhook endpoint that receives signed Rixl events.
+
+{{ if .HasExample -}}
+## Example Usage
+
+{{ tffile .ExampleFile }}
+{{- end }}
+
+{{ .SchemaMarkdown | trimspace }}

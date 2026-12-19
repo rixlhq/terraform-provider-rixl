@@ -38,13 +38,12 @@ data "rixl_organization_members" "team" {
 
 Read-Only:
 
+- `email` (String)
 - `first_name` (String)
 - `id` (String)
-- `invitation_expires_at` (String) RFC 3339 timestamp, e.g. "2024-12-25T12:00:00Z".
 - `joined_at` (String) RFC 3339 timestamp, e.g. "2024-12-25T12:00:00Z".
 - `last_name` (String)
 - `org_id` (String)
 - `role` (String)
 - `state` (String)
 - `user_id` (String)
-- `username` (String)

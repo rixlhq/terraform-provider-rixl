@@ -11,6 +11,7 @@ import (
 
 	"github.com/rixlhq/rixl-go/sdk"
 	"github.com/rixlhq/rixl-go/sdk/images"
+	"github.com/rixlhq/rixl-go/sdk/models"
 	"github.com/rixlhq/rixl-go/sdk/videos"
 )
 
@@ -21,13 +22,13 @@ func TestIsTransientWaitError(t *testing.T) {
 		want bool
 	}{
 		{"nil", nil, true},
-		{"image 404", &images.ClientHttpError[struct{}]{StatusCode: http.StatusNotFound}, true},
-		{"image 500", &images.ClientHttpError[struct{}]{StatusCode: http.StatusInternalServerError}, true},
-		{"image 502", &images.ClientHttpError[struct{}]{StatusCode: http.StatusBadGateway}, true},
-		{"image 400", &images.ClientHttpError[struct{}]{StatusCode: http.StatusBadRequest}, false},
-		{"video 404", &videos.ClientHttpError[struct{}]{StatusCode: http.StatusNotFound}, true},
-		{"video 503", &videos.ClientHttpError[struct{}]{StatusCode: http.StatusServiceUnavailable}, true},
-		{"video 401", &videos.ClientHttpError[struct{}]{StatusCode: http.StatusUnauthorized}, false},
+		{"image 404", &images.ClientHttpError[models.Error]{StatusCode: http.StatusNotFound}, true},
+		{"image 500", &images.ClientHttpError[models.Error]{StatusCode: http.StatusInternalServerError}, true},
+		{"image 502", &images.ClientHttpError[models.Error]{StatusCode: http.StatusBadGateway}, true},
+		{"image 400", &images.ClientHttpError[models.Error]{StatusCode: http.StatusBadRequest}, false},
+		{"video 404", &videos.ClientHttpError[models.Error]{StatusCode: http.StatusNotFound}, true},
+		{"video 503", &videos.ClientHttpError[models.Error]{StatusCode: http.StatusServiceUnavailable}, true},
+		{"video 401", &videos.ClientHttpError[models.Error]{StatusCode: http.StatusUnauthorized}, false},
 		{"network", errors.New("network error"), false},
 	}
 
@@ -116,7 +117,7 @@ func TestWaitImageFailsFastOnClientError(t *testing.T) {
 	if err == nil {
 		t.Fatalf("expected error")
 	}
-	var httpErr *images.ClientHttpError[struct{}]
+	var httpErr *images.ClientHttpError[models.Error]
 	if !errors.As(err, &httpErr) || httpErr.StatusCode != http.StatusBadRequest {
 		t.Fatalf("expected 400 error, got %v", err)
 	}
@@ -160,7 +161,7 @@ func TestWaitVideoFailsFastOnClientError(t *testing.T) {
 	if err == nil {
 		t.Fatalf("expected error")
 	}
-	var httpErr *videos.ClientHttpError[struct{}]
+	var httpErr *videos.ClientHttpError[models.Error]
 	if !errors.As(err, &httpErr) || httpErr.StatusCode != http.StatusForbidden {
 		t.Fatalf("expected 403 error, got %v", err)
 	}

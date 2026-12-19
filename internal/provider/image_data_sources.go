@@ -3,7 +3,6 @@ package provider
 import (
 	"context"
 	"fmt"
-	"strconv"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -160,7 +159,7 @@ func (d *imagesDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 	data.SortField = ptrString(res.SortField)
 	data.SortDirection = ptrString(res.SortDirection)
 	if res.Total != nil {
-		data.Total = types.StringValue(strconv.FormatInt(*res.Total, 10))
+		data.Total = types.StringValue(*res.Total)
 	} else {
 		data.Total = types.StringNull()
 	}
