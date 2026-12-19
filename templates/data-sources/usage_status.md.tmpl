@@ -2,12 +2,12 @@
 subcategory: "Billing & Subscriptions"
 page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
 description: |-
-  Retrieves plan usage metrics and notices for an organization.
+  {{ if .Description }}{{ .Description | plainmarkdown | trimspace }}{{ else }}Retrieves plan usage metrics and notices for an organization.{{ end }}
 ---
 
 # {{.Name}} ({{.Type}})
 
-Retrieves plan usage metrics and notices for an organization.
+{{ if .Description }}{{ .Description | trimspace }}{{ else }}Retrieves plan usage metrics and notices for an organization.{{ end }}
 
 {{ if .HasExample -}}
 ## Example Usage
