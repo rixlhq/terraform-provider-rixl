@@ -38,7 +38,7 @@ terraform {
   required_providers {
     rixl = {
       source  = "rixlhq/rixl"
-      version = "~> 1.8.0"
+      version = "~> 1.8"
     }
   }
 }

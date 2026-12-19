@@ -41,7 +41,7 @@ terraform {
   required_providers {
     rixl = {
       source  = "rixlhq/rixl"
-      version = "~> 1.8.0"
+      version = "~> 1.8"
     }
   }
 }
@@ -63,6 +63,14 @@ export RIXL_BEARER_TOKEN="eyJhbGciOi..."
 provider "rixl" {
   bearer_token = var.rixl_bearer_token # Or set RIXL_BEARER_TOKEN in your environment
 }
+```
+
+### Option C: Custom API Base URL (Optional)
+
+By default, the provider connects to `https://api.rixl.com`. To target a staging, sandbox, or self-hosted endpoint, set `base_url` in the provider block or export `RIXL_BASE_URL`:
+
+```bash
+export RIXL_BASE_URL="https://api.staging.rixl.com"
 ```
 
 ---
@@ -136,3 +144,5 @@ Explore in-depth architectural guides for production deployment:
 - [Content Feeds, Playlists, and Media Distribution](content-feeds-and-distribution) &mdash; Curated video channels, rich media posts, and subscriber notifications.
 - [IAM, RBAC, and Security Automation](iam-and-security) &mdash; Least-privilege access policies, machine-to-machine OAuth2 credentials, and enterprise SSO.
 - [Observability, Telemetry, and Analytics](monitoring-and-analytics) &mdash; Dashboards, playback sessions, bandwidth/storage metrics, and heatmaps.
+- [Importing Existing Resources & State Management](importing-and-state-management) &mdash; Exact import ID formats for all 20 importable resources, declarative `import {}` and `removed {}` blocks, and non-importable resources.
+- [API Coverage Matrix](api-coverage) &mdash; Complete category-by-category index of all 26 resources and 64 data sources with import support status.
