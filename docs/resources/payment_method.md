@@ -23,23 +23,30 @@ resource "rixl_payment_method" "card" {
 
 ### Required
 
-- `payment_method_id` (String)
+- `payment_method_id` (String) External payment method identifier (e.g. Stripe PaymentMethod ID) to attach.
 
 ### Optional
 
-- `org_id` (String)
-- `set_as_default` (Boolean)
+- `org_id` (String) Identifier of the organization the payment method belongs to.
+- `set_as_default` (Boolean) Whether to mark this payment method as the organization's default.
 
 ### Read-Only
 
-- `brand` (String)
-- `created_at` (String)
-- `details` (String)
-- `exp_month` (String)
-- `exp_year` (String)
-- `id` (String) The ID of this resource.
-- `is_default` (Boolean)
-- `last4` (String)
-- `provider_name` (String) Payment provider (e.g. stripe). Named provider_name because "provider" is reserved by Terraform for provider selection.
-- `type` (String)
+- `brand` (String) Card brand of the payment method, if applicable.
+- `created_at` (String) Timestamp when the payment method was created.
+- `details` (String) Formatted summary details of the payment method.
+- `exp_month` (String) Card expiration month, if applicable.
+- `exp_year` (String) Card expiration year, if applicable.
+- `id` (String) Unique identifier of the payment method.
+- `is_default` (Boolean) Whether this payment method is currently the organization's default.
+- `last4` (String) Last four digits of the card, if applicable.
+- `provider_name` (String) Payment provider (e.g. stripe). Named `provider_name` because `provider` is reserved by Terraform for provider selection.
+- `type` (String) Type of payment method (e.g. card).
+## Import
 
+Import is supported using the following syntax:
+
+```shell
+# Import using the payment method ID: payment_method_id
+terraform import rixl_payment_method.card pm_01h7abc123
+```

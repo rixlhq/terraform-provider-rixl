@@ -24,21 +24,28 @@ resource "rixl_api_key" "ci" {
 
 ### Required
 
-- `name` (String)
-- `org_id` (String)
+- `name` (String) Display name of the API key.
+- `org_id` (String) Identifier of the organization that owns the API key.
 
 ### Optional
 
-- `expiring_at` (String) RFC 3339 timestamp, e.g. "2024-12-25T12:00:00Z".
-- `project_id` (String)
+- `expiring_at` (String) Expiration timestamp of the API key (RFC 3339 format, e.g. `"2024-12-25T12:00:00Z"`).
+- `project_id` (String) Identifier of the project the API key is scoped to, if any.
 
 ### Read-Only
 
-- `created_at` (String) RFC 3339 timestamp, e.g. "2024-12-25T12:00:00Z".
-- `id` (String) The ID of this resource.
-- `last_used` (String) RFC 3339 timestamp, e.g. "2024-12-25T12:00:00Z".
-- `permissions` (List of String)
-- `policy_ids` (List of String)
-- `project_name` (String)
-- `secret` (String, Sensitive)
+- `created_at` (String) Timestamp when the API key was created (RFC 3339 format, e.g. `"2024-12-25T12:00:00Z"`).
+- `id` (String) Unique identifier of the API key.
+- `last_used` (String) Timestamp when the API key was last used (RFC 3339 format, e.g. `"2024-12-25T12:00:00Z"`).
+- `permissions` (List of String) Effective permission strings associated with the API key.
+- `policy_ids` (List of String) Identifiers of IAM access policies attached to the API key.
+- `project_name` (String) Name of the project the API key is scoped to.
+- `secret` (String, Sensitive) Generated API key secret value. Returned only when the key is created.
+## Import
 
+Import is supported using the following syntax:
+
+```shell
+# Import using the format: org_id/id (secret is not returned on import)
+terraform import rixl_api_key.ci org_01h7abc123/key_01h7abc123
+```

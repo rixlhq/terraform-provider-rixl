@@ -28,21 +28,28 @@ resource "rixl_billing_address" "office" {
 
 ### Required
 
-- `city` (String)
-- `country` (String)
-- `line1` (String)
-- `name` (String)
-- `postal_code` (String)
-- `state` (String)
+- `city` (String) City for the billing address.
+- `country` (String) Country for the billing address.
+- `line1` (String) Primary street address line.
+- `name` (String) Recipient or legal entity name on the billing address.
+- `postal_code` (String) Postal or ZIP code for the billing address.
+- `state` (String) State, province, or region for the billing address.
 
 ### Optional
 
-- `email` (String)
-- `line2` (String)
-- `org_id` (String)
-- `phone` (String)
+- `email` (String) Billing contact email address.
+- `line2` (String) Secondary street address line (suite, apartment, or unit).
+- `org_id` (String) Identifier of the organization the billing address belongs to.
+- `phone` (String) Billing contact phone number.
 
 ### Read-Only
 
-- `id` (String) The ID of this resource.
+- `id` (String) Identifier of the billing address.
+## Import
 
+Import is supported using the following syntax:
+
+```shell
+# Import using the organization ID, or "default" for the personal billing address
+terraform import rixl_billing_address.office org_01h7abc123
+```

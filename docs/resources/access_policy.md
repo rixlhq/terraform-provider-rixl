@@ -31,18 +31,25 @@ resource "rixl_access_policy" "editor" {
 
 ### Required
 
-- `name` (String)
-- `org_id` (String)
+- `name` (String) Name of the access policy.
+- `org_id` (String) Identifier of the organization that owns the access policy.
 
 ### Optional
 
-- `description` (String)
-- `permissions` (List of String)
+- `description` (String) Human-readable description of what the access policy grants.
+- `permissions` (List of String) List of permission strings granted by the access policy.
 
 ### Read-Only
 
-- `created_at` (String)
-- `created_by` (String)
-- `id` (String) The ID of this resource.
-- `updated_at` (String)
+- `created_at` (String) Timestamp when the access policy was created.
+- `created_by` (String) Identifier of the principal that created the access policy.
+- `id` (String) Unique identifier of the access policy.
+- `updated_at` (String) Timestamp when the access policy was last updated.
+## Import
 
+Import is supported using the following syntax:
+
+```shell
+# Import using the format: org_id/id
+terraform import rixl_access_policy.editor org_01h7abc123/pol_01h7abc123
+```

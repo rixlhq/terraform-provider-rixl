@@ -25,42 +25,42 @@ resource "rixl_video" "keynote" {
 
 ### Required
 
-- `file_path` (String)
-- `project_id` (String)
+- `file_path` (String) Local filesystem path to the video file to upload.
+- `project_id` (String) Identifier of the project that owns the video.
 
 ### Optional
 
-- `name` (String)
-- `poster_file_path` (String)
-- `visibility` (String)
+- `name` (String) Display name of the video asset.
+- `poster_file_path` (String) Local filesystem path to a custom poster image file to upload for the video.
+- `visibility` (String) Visibility setting for the video asset.
 
 ### Read-Only
 
-- `bitrate` (Number)
-- `codec` (String)
-- `duration` (String)
-- `file` (Attributes) (see [below for nested schema](#nestedatt--file))
-- `framerate` (String)
-- `hdr` (Boolean)
-- `height` (Number)
-- `id` (String) The ID of this resource.
-- `poster` (Attributes) (see [below for nested schema](#nestedatt--poster))
-- `width` (Number)
+- `bitrate` (Number) Video bitrate in bits per second.
+- `codec` (String) Video codec of the uploaded asset.
+- `duration` (String) Duration of the video.
+- `file` (Attributes) Underlying file metadata for the video asset. (see [below for nested schema](#nestedatt--file))
+- `framerate` (String) Frame rate of the video.
+- `hdr` (Boolean) Whether the video uses high dynamic range (HDR).
+- `height` (Number) Video height in pixels.
+- `id` (String) Unique identifier of the video.
+- `poster` (Attributes) Poster thumbnail image associated with the video. (see [below for nested schema](#nestedatt--poster))
+- `width` (Number) Video width in pixels.
 
 <a id="nestedatt--file"></a>
 ### Nested Schema for `file`
 
 Read-Only:
 
-- `created_at` (String)
-- `format` (String)
-- `id` (String)
-- `name` (String)
-- `project_id` (String)
-- `size` (Number)
-- `status` (String)
-- `updated_at` (String)
-- `url` (String)
+- `created_at` (String) Timestamp when the media file record was created.
+- `format` (String) Detected file format or container type.
+- `id` (String) Unique identifier of the underlying file.
+- `name` (String) Display name of the file.
+- `project_id` (String) ID of the Rixl project that owns this file.
+- `size` (Number) File size in bytes.
+- `status` (String) Processing status of the file.
+- `updated_at` (String) Timestamp when the media file record was last updated.
+- `url` (String) Delivery URL for accessing the file.
 
 
 <a id="nestedatt--poster"></a>
@@ -68,26 +68,29 @@ Read-Only:
 
 Read-Only:
 
-- `attached_to_video` (Boolean)
-- `file` (Attributes) (see [below for nested schema](#nestedatt--poster--file))
-- `height` (Number)
-- `id` (String)
-- `thumbhash` (String)
-- `visibility` (String)
-- `width` (Number)
+- `attached_to_video` (Boolean) Whether the image is attached to a video (for example, as a poster).
+- `file` (Attributes) Underlying stored file metadata for the image. (see [below for nested schema](#nestedatt--poster--file))
+- `height` (Number) Image height in pixels.
+- `id` (String) Unique identifier of the image.
+- `thumbhash` (String) Compact ThumbHash placeholder string for progressive rendering.
+- `visibility` (String) Visibility setting of the image.
+- `width` (Number) Image width in pixels.
 
 <a id="nestedatt--poster--file"></a>
 ### Nested Schema for `poster.file`
 
 Read-Only:
 
-- `created_at` (String)
-- `format` (String)
-- `id` (String)
-- `name` (String)
-- `project_id` (String)
-- `size` (Number)
-- `status` (String)
-- `updated_at` (String)
-- `url` (String)
+- `created_at` (String) Timestamp when the media file record was created.
+- `format` (String) Detected file format or container type.
+- `id` (String) Unique identifier of the underlying file.
+- `name` (String) Display name of the file.
+- `project_id` (String) ID of the Rixl project that owns this file.
+- `size` (Number) File size in bytes.
+- `status` (String) Processing status of the file.
+- `updated_at` (String) Timestamp when the media file record was last updated.
+- `url` (String) Delivery URL for accessing the file.
 
+## Import
+
+This resource does not currently support `terraform import`. To reference existing videos without managing them in Terraform, use the [`rixl_video`](../data-sources/video) or [`rixl_videos`](../data-sources/videos) data sources, or recreate the resource under Terraform management.

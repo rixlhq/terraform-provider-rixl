@@ -30,21 +30,28 @@ resource "rixl_feed" "main" {
 
 ### Required
 
-- `name` (String)
-- `project_id` (String)
+- `name` (String) Display name of the content feed.
+- `project_id` (String) Identifier of the project that owns the feed.
 
 ### Optional
 
-- `allow_images` (Boolean)
-- `allow_videos` (Boolean)
-- `description` (String)
-- `has_comments` (Boolean)
-- `has_likes` (Boolean)
-- `has_shares` (Boolean)
+- `allow_images` (Boolean) Whether image posts are allowed in the feed.
+- `allow_videos` (Boolean) Whether video posts are allowed in the feed.
+- `description` (String) Description of the content feed.
+- `has_comments` (Boolean) Whether comments are enabled on posts in the feed.
+- `has_likes` (Boolean) Whether likes are enabled on posts in the feed.
+- `has_shares` (Boolean) Whether sharing is enabled on posts in the feed.
 
 ### Read-Only
 
-- `created_at` (String)
-- `id` (String) The ID of this resource.
-- `updated_at` (String)
+- `created_at` (String) Timestamp when the feed was created.
+- `id` (String) Unique identifier of the feed.
+- `updated_at` (String) Timestamp when the feed was last updated.
+## Import
 
+Import is supported using the following syntax:
+
+```shell
+# Import using the format: project_id/id
+terraform import rixl_feed.main proj_01h7abc123/feed_01h7abc123
+```

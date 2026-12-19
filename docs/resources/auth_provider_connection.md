@@ -23,7 +23,7 @@ resource "rixl_auth_provider_connection" "google" {
 
 ### Required
 
-- `id` (String) Connected OAuth provider. This is the resource identity and maps to the API provider field.
+- `id` (String) Connected OAuth provider. This is the resource identity and maps to the API `provider` field.
 - `token` (String, Sensitive) OAuth token used to connect the provider. Write-only: it is never returned by the API.
 
 ### Optional
@@ -33,9 +33,16 @@ resource "rixl_auth_provider_connection" "google" {
 
 ### Read-Only
 
-- `email_address` (String)
-- `first_name` (String)
-- `image_url` (String)
-- `last_name` (String)
-- `username` (String)
+- `email_address` (String) Email address returned by the connected external account provider.
+- `first_name` (String) First name returned by the connected external account provider.
+- `image_url` (String) Profile image URL returned by the connected external account provider.
+- `last_name` (String) Last name returned by the connected external account provider.
+- `username` (String) Username returned by the connected external account provider.
+## Import
 
+Import is supported using the following syntax:
+
+```shell
+# Import using the external auth provider identifier (token is not returned on import)
+terraform import rixl_auth_provider_connection.google EXTERNAL_ACCOUNT_PROVIDER_GOOGLE
+```

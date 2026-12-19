@@ -30,38 +30,45 @@ resource "rixl_dashboard_widget" "bandwidth_chart" {
 
 ### Required
 
-- `chart_type` (String)
-- `dashboard_id` (String)
-- `dataset` (String)
-- `metric` (String)
-- `title` (String)
+- `chart_type` (String) Visualization chart type rendered by the widget.
+- `dashboard_id` (String) Identifier of the dashboard containing the widget.
+- `dataset` (String) Analytics dataset queried by the widget.
+- `metric` (String) Metric computed and displayed by the widget.
+- `title` (String) Display title of the widget.
 
 ### Optional
 
-- `filters` (Attributes List) (see [below for nested schema](#nestedatt--filters))
-- `group_by` (List of String)
-- `height` (Number)
-- `interval` (String)
-- `limit` (Number)
-- `pos_x` (Number)
-- `pos_y` (Number)
-- `sort_order` (Number)
-- `width` (Number)
+- `filters` (Attributes List) List of filters applied to the widget query. (see [below for nested schema](#nestedatt--filters))
+- `group_by` (List of String) Fields used to group the widget query results.
+- `height` (Number) Height of the widget in dashboard grid units.
+- `interval` (String) Time bucket interval for time-series aggregation.
+- `limit` (Number) Maximum number of data points or series returned.
+- `pos_x` (Number) Horizontal grid position of the widget on the dashboard.
+- `pos_y` (Number) Vertical grid position of the widget on the dashboard.
+- `sort_order` (Number) Display ordering index of the widget within the dashboard.
+- `width` (Number) Width of the widget in dashboard grid units.
 
 ### Read-Only
 
-- `created_at` (String)
-- `dashboard_revision` (Number)
-- `id` (String) The ID of this resource.
-- `spec_version` (Number)
-- `updated_at` (String)
+- `created_at` (String) Timestamp when the widget was created.
+- `dashboard_revision` (Number) Parent dashboard revision number after the most recent widget change.
+- `id` (String) Unique identifier of the dashboard widget.
+- `spec_version` (Number) Schema specification version of the widget configuration.
+- `updated_at` (String) Timestamp when the widget was last updated.
 
 <a id="nestedatt--filters"></a>
 ### Nested Schema for `filters`
 
 Optional:
 
-- `field` (String)
-- `operator` (String)
-- `values` (List of String)
+- `field` (String) Field name to filter on.
+- `operator` (String) Filter comparison operator.
+- `values` (List of String) List of values matched by the filter.
+## Import
 
+Import is supported using the following syntax:
+
+```shell
+# Import using the format: dashboard_id/widget_id
+terraform import rixl_dashboard_widget.bandwidth_chart dash_01h7abc123/wdg_01h7abc123
+```

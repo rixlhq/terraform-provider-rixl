@@ -35,12 +35,12 @@ data "rixl_image" "hero" {
 
 Read-Only:
 
-- `created_at` (String)
-- `format` (String)
-- `id` (String)
-- `name` (String)
-- `project_id` (String)
-- `size` (Number)
-- `status` (String)
-- `updated_at` (String)
-- `url` (String)
+- `created_at` (String) Timestamp when the media file record was created.
+- `format` (String) Detected file format or container type.
+- `id` (String) Unique identifier of the underlying file.
+- `name` (String) Display name of the file.
+- `project_id` (String) ID of the Rixl project that owns this file.
+- `size` (Number) File size in bytes.
+- `status` (String) Processing status of the file.
+- `updated_at` (String) Timestamp when the media file record was last updated.
+- `url` (String) Delivery URL for accessing the file.

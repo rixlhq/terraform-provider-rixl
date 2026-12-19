@@ -26,14 +26,17 @@ resource "rixl_audio_track" "spanish_dub" {
 
 ### Required
 
-- `file_path` (String)
-- `label` (String)
-- `language_code` (String)
-- `project_id` (String)
-- `video_id` (String)
+- `file_path` (String) Local filesystem path to the audio file to upload.
+- `label` (String) Human-readable label shown for the audio track in players.
+- `language_code` (String) Language code for the audio track (e.g. `en`, `es`).
+- `project_id` (String) Identifier of the project that owns the video.
+- `video_id` (String) Identifier of the video the audio track belongs to.
 
 ### Read-Only
 
-- `codec` (String)
-- `id` (String) The ID of this resource.
+- `codec` (String) Audio codec of the uploaded track.
+- `id` (String) Unique identifier of the audio track.
 
+## Import
+
+This resource does not currently support `terraform import`. To read existing audio tracks without managing them in Terraform, use the [`rixl_audio_tracks`](../data-sources/audio_tracks) data source, or recreate the resource under Terraform management.

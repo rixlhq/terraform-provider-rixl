@@ -23,31 +23,31 @@ resource "rixl_custom_domain" "stream" {
 
 ### Required
 
-- `domain` (String)
-- `org_id` (String)
+- `domain` (String) Custom domain name to register and verify for the organization.
+- `org_id` (String) Identifier of the organization that owns the custom domain.
 
 ### Read-Only
 
-- `id` (String) The ID of this resource.
-- `present` (Boolean)
-- `status` (Attributes) (see [below for nested schema](#nestedatt--status))
+- `id` (String) Identifier of the custom domain (defaults to the domain name).
+- `present` (Boolean) Whether a custom domain verification record is currently present for the organization.
+- `status` (Attributes) Current verification status details for the custom domain. (see [below for nested schema](#nestedatt--status))
 
 <a id="nestedatt--status"></a>
 ### Nested Schema for `status`
 
 Read-Only:
 
-- `pending` (Attributes) (see [below for nested schema](#nestedatt--status--pending))
-- `suggest_join` (Boolean)
-- `verified` (Attributes) (see [below for nested schema](#nestedatt--status--verified))
+- `pending` (Attributes) Pending domain verification details, present while verification is in progress. (see [below for nested schema](#nestedatt--status--pending))
+- `suggest_join` (Boolean) Whether users with matching email domains are suggested or permitted to join the organization.
+- `verified` (Attributes) Verified domain details, present once domain ownership is verified. (see [below for nested schema](#nestedatt--status--verified))
 
 <a id="nestedatt--status--pending"></a>
 ### Nested Schema for `status.pending`
 
 Read-Only:
 
-- `expires_at` (String)
-- `verification_token` (String, Sensitive)
+- `expires_at` (String) Timestamp when the pending verification token expires.
+- `verification_token` (String, Sensitive) Token used to verify ownership of the domain.
 
 
 <a id="nestedatt--status--verified"></a>
@@ -55,5 +55,12 @@ Read-Only:
 
 Read-Only:
 
-- `verified_at` (String)
+- `verified_at` (String) Timestamp when the domain was verified.
+## Import
 
+Import is supported using the following syntax:
+
+```shell
+# Import using the format: org_id/domain (or org_id alone)
+terraform import rixl_custom_domain.stream org_01h7abc123/stream.example.com
+```

@@ -23,14 +23,17 @@ resource "rixl_blog_subscription" "newsletter" {
 
 ### Required
 
-- `subscribed` (Boolean)
+- `subscribed` (Boolean) Whether the user is subscribed to Rixl blog and product updates.
 
 ### Optional
 
-- `user_id` (String)
+- `user_id` (String) Identifier of the user whose blog subscription preference is managed.
 
 ### Read-Only
 
-- `id` (String) The ID of this resource.
-- `subscribed_at` (String)
+- `id` (String) Identifier of the blog subscription preference.
+- `subscribed_at` (String) Timestamp when the user subscribed to blog updates.
 
+## Import
+
+This resource does not currently support `terraform import`. To read an existing blog subscription without managing it in Terraform, use the [`rixl_blog_subscription`](../data-sources/blog_subscription) data source, or recreate the resource under Terraform management.

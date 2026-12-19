@@ -24,13 +24,20 @@ resource "rixl_project_custom_domain" "custom_domain" {
 
 ### Required
 
-- `custom_domain` (String)
-- `org_id` (String) The org_id path parameter.
-- `project_id` (String) The project_id path parameter.
+- `custom_domain` (String) Custom domain hostname associated with the project.
+- `org_id` (String) Identifier of the organization that owns the project.
+- `project_id` (String) Identifier of the project to associate the custom domain with.
 
 ### Read-Only
 
-- `created_at` (String) RFC 3339 timestamp, e.g. "2024-12-25T12:00:00Z".
-- `id` (String) The ID of this resource.
-- `updated_at` (String) RFC 3339 timestamp, e.g. "2024-12-25T12:00:00Z".
+- `created_at` (String) Timestamp when the project custom domain association was created (RFC 3339 format, e.g. `"2024-12-25T12:00:00Z"`).
+- `id` (String) Unique identifier of the project custom domain association.
+- `updated_at` (String) Timestamp when the project custom domain association was last updated (RFC 3339 format, e.g. `"2024-12-25T12:00:00Z"`).
+## Import
 
+Import is supported using the following syntax:
+
+```shell
+# Import using the format: org_id/project_id
+terraform import rixl_project_custom_domain.custom_domain org_01h7abc123/proj_01h7abc123
+```
