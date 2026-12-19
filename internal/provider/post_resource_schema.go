@@ -15,73 +15,93 @@ func PostResourceSchema(_ context.Context) rschema.Schema {
 		MarkdownDescription: "Publishes and manages a media post within a Rixl content feed.",
 		Attributes: map[string]rschema.Attribute{
 			"project_id": rschema.StringAttribute{
-				Required: true,
+				Required:            true,
+				Description:         "Identifier of the project containing the feed.",
+				MarkdownDescription: "Identifier of the project containing the feed.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
 			"feed_id": rschema.StringAttribute{
-				Required: true,
+				Required:            true,
+				Description:         "Identifier of the feed to publish the post in.",
+				MarkdownDescription: "Identifier of the feed to publish the post in.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
 			"id": rschema.StringAttribute{
-				Computed: true,
+				Computed:            true,
+				Description:         "Unique identifier of the post.",
+				MarkdownDescription: "Unique identifier of the post.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"org_id": rschema.StringAttribute{
-				Optional: true,
-				Computed: true,
+				Optional:            true,
+				Computed:            true,
+				Description:         "Identifier of the organization that owns the post.",
+				MarkdownDescription: "Identifier of the organization that owns the post.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
 			"creator_id": rschema.StringAttribute{
-				Optional: true,
-				Computed: true,
+				Optional:            true,
+				Computed:            true,
+				Description:         "Identifier of the creator associated with the post.",
+				MarkdownDescription: "Identifier of the creator associated with the post.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
 			"type": rschema.StringAttribute{
-				Optional: true,
-				Computed: true,
+				Optional:            true,
+				Computed:            true,
+				Description:         "Type of the post.",
+				MarkdownDescription: "Type of the post.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
 			"description": rschema.StringAttribute{
-				Optional: true,
-				Computed: true,
+				Optional:            true,
+				Computed:            true,
+				Description:         "Caption or description text for the post.",
+				MarkdownDescription: "Caption or description text for the post.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
 			"image_id": rschema.StringAttribute{
-				Optional: true,
-				Computed: true,
+				Optional:            true,
+				Computed:            true,
+				Description:         "Identifier of the image asset attached to the post.",
+				MarkdownDescription: "Identifier of the image asset attached to the post.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
 			"video_id": rschema.StringAttribute{
-				Optional: true,
-				Computed: true,
+				Optional:            true,
+				Computed:            true,
+				Description:         "Identifier of the video asset attached to the post.",
+				MarkdownDescription: "Identifier of the video asset attached to the post.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
 			"created_at": rschema.StringAttribute{
-				Computed: true,
+				Computed:            true,
+				Description:         "Timestamp when the post was created.",
+				MarkdownDescription: "Timestamp when the post was created.",
 			},
 		},
 	}

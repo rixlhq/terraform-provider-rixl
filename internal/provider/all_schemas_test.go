@@ -40,6 +40,11 @@ func TestAllResourcesHaveValidSchemas(t *testing.T) {
 			if schemaResp.Schema.MarkdownDescription == "" && schemaResp.Schema.Description == "" {
 				t.Errorf("resource %s has no description or markdown description", metaResp.TypeName)
 			}
+			for attrName, attr := range schemaResp.Schema.Attributes {
+				if attr.GetMarkdownDescription() == "" && attr.GetDescription() == "" {
+					t.Errorf("resource %s attribute %q has no description or markdown description", metaResp.TypeName, attrName)
+				}
+			}
 		})
 	}
 }
