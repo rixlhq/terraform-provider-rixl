@@ -26,15 +26,18 @@ resource "rixl_subtitle" "english" {
 
 ### Required
 
-- `file_path` (String)
-- `label` (String)
-- `language_code` (String)
-- `project_id` (String)
-- `video_id` (String)
+- `file_path` (String) Local filesystem path to the subtitle file to upload.
+- `label` (String) Human-readable label shown for the subtitle track in players.
+- `language_code` (String) Language code for the subtitle track (e.g. `en`, `es`).
+- `project_id` (String) Identifier of the project that owns the video.
+- `video_id` (String) Identifier of the video the subtitle track belongs to.
 
 ### Read-Only
 
-- `format` (String)
-- `id` (String) The ID of this resource.
-- `vtt_path` (String)
+- `format` (String) Subtitle file format (e.g. VTT or SRT).
+- `id` (String) Unique identifier of the subtitle track.
+- `vtt_path` (String) Path or URL to the generated WebVTT subtitle file.
 
+## Import
+
+This resource does not currently support `terraform import`. To read existing subtitle tracks without managing them in Terraform, use the [`rixl_subtitles`](../data-sources/subtitles) data source, or recreate the resource under Terraform management.

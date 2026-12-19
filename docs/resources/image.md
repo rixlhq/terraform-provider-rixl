@@ -23,35 +23,38 @@ resource "rixl_image" "hero" {
 
 ### Required
 
-- `file_path` (String)
-- `project_id` (String)
+- `file_path` (String) Local filesystem path to the image file to upload.
+- `project_id` (String) Identifier of the project that owns the image.
 
 ### Optional
 
-- `name` (String)
+- `name` (String) Display name of the image asset.
 
 ### Read-Only
 
-- `attached_to_video` (Boolean)
-- `file` (Attributes) (see [below for nested schema](#nestedatt--file))
-- `height` (Number)
-- `id` (String) The ID of this resource.
-- `thumbhash` (String)
-- `visibility` (String)
-- `width` (Number)
+- `attached_to_video` (Boolean) Whether the image is attached to a video (for example as a poster).
+- `file` (Attributes) Underlying file metadata for the image asset. (see [below for nested schema](#nestedatt--file))
+- `height` (Number) Image height in pixels.
+- `id` (String) Unique identifier of the image.
+- `thumbhash` (String) Compact ThumbHash placeholder string generated for the image.
+- `visibility` (String) Visibility setting for the image asset.
+- `width` (Number) Image width in pixels.
 
 <a id="nestedatt--file"></a>
 ### Nested Schema for `file`
 
 Read-Only:
 
-- `created_at` (String)
-- `format` (String)
-- `id` (String)
-- `name` (String)
-- `project_id` (String)
-- `size` (Number)
-- `status` (String)
-- `updated_at` (String)
-- `url` (String)
+- `created_at` (String) Timestamp when the media file record was created.
+- `format` (String) Detected file format or container type.
+- `id` (String) Unique identifier of the underlying file.
+- `name` (String) Display name of the file.
+- `project_id` (String) ID of the Rixl project that owns this file.
+- `size` (Number) File size in bytes.
+- `status` (String) Processing status of the file.
+- `updated_at` (String) Timestamp when the media file record was last updated.
+- `url` (String) Delivery URL for accessing the file.
 
+## Import
+
+This resource does not currently support `terraform import`. To reference existing images without managing them in Terraform, use the [`rixl_image`](../data-sources/image) or [`rixl_images`](../data-sources/images) data sources, or recreate the resource under Terraform management.

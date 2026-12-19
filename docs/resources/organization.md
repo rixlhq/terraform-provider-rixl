@@ -2,12 +2,12 @@
 subcategory: "Organizations & Collaboration"
 page_title: "rixl_organization Resource - rixl"
 description: |-
-  Manages a Rixl organization tenant.
+  Manages a Rixl organization tenant, the multi-tenant workspace that groups projects, members, invitations, billing, custom domains, API keys, and IAM access policies. Deleting this resource removes it from Terraform state only; the Rixl API does not support deleting organizations.
 ---
 
 # rixl_organization (Resource)
 
-Manages a Rixl organization tenant.
+Manages a Rixl organization tenant, the multi-tenant workspace that groups projects, members, invitations, billing, custom domains, API keys, and IAM access policies. Deleting this resource removes it from Terraform state only; the Rixl API does not support deleting organizations.
 
 ## Example Usage
 
@@ -23,16 +23,23 @@ resource "rixl_organization" "acme" {
 
 ### Optional
 
-- `full_name` (String)
-- `image_id` (String)
-- `org_id` (String)
-- `username` (String)
+- `full_name` (String) Display name of the organization (mapped to the API `name` field).
+- `image_id` (String) Identifier of the image used as the organization avatar or logo.
+- `org_id` (String) Identifier of an existing organization to adopt and manage. When omitted, a new organization is created.
+- `username` (String) URL-friendly handle or slug of the organization (mapped to the API `slug` field).
 
 ### Read-Only
 
-- `created_at` (String)
-- `id` (String) The ID of this resource.
-- `internal` (Boolean)
-- `personal` (Boolean)
-- `state` (String)
+- `created_at` (String) Timestamp when the organization was created.
+- `id` (String) Unique identifier of the organization.
+- `internal` (Boolean) Whether the organization is flagged as internal.
+- `personal` (Boolean) Whether the organization is a personal workspace.
+- `state` (String) Current lifecycle state of the organization.
+## Import
 
+Import is supported using the following syntax:
+
+```shell
+# Import using the organization ID: org_id
+terraform import rixl_organization.acme org_01h7abc123
+```

@@ -24,18 +24,25 @@ resource "rixl_organization_invitation" "engineer" {
 
 ### Required
 
-- `email` (String)
-- `org_id` (String)
-- `role` (String)
+- `email` (String) Email address of the invited user.
+- `org_id` (String) Identifier of the organization the invitation belongs to.
+- `role` (String) Membership role granted when the invitation is accepted.
 
 ### Read-Only
 
-- `created_at` (String)
-- `expires_at` (String)
-- `id` (String) The ID of this resource.
-- `invited_by_display_name` (String)
-- `invited_by_id` (String)
-- `last_sent_at` (String)
-- `resend_available_at` (String)
-- `state` (String)
+- `created_at` (String) Timestamp when the invitation was created.
+- `expires_at` (String) Timestamp when the invitation expires.
+- `id` (String) Unique identifier of the invitation.
+- `invited_by_display_name` (String) Display name of the user who sent the invitation.
+- `invited_by_id` (String) Identifier of the user who sent the invitation.
+- `last_sent_at` (String) Timestamp when the invitation email was most recently sent.
+- `resend_available_at` (String) Timestamp when the invitation email becomes eligible to be resent.
+- `state` (String) Current status of the invitation.
+## Import
 
+Import is supported using the following syntax:
+
+```shell
+# Import using the format: org_id/invitation_id
+terraform import rixl_organization_invitation.engineer org_01h7abc123/inv_01h7abc123
+```

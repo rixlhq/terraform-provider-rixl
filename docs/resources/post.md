@@ -25,20 +25,27 @@ resource "rixl_post" "announcement" {
 
 ### Required
 
-- `feed_id` (String)
-- `project_id` (String)
+- `feed_id` (String) Identifier of the feed to publish the post in.
+- `project_id` (String) Identifier of the project containing the feed.
 
 ### Optional
 
-- `creator_id` (String)
-- `description` (String)
-- `image_id` (String)
-- `org_id` (String)
-- `type` (String)
-- `video_id` (String)
+- `creator_id` (String) Identifier of the creator associated with the post.
+- `description` (String) Caption or description text for the post.
+- `image_id` (String) Identifier of the image asset attached to the post.
+- `org_id` (String) Identifier of the organization that owns the post.
+- `type` (String) Type of the post.
+- `video_id` (String) Identifier of the video asset attached to the post.
 
 ### Read-Only
 
-- `created_at` (String)
-- `id` (String) The ID of this resource.
+- `created_at` (String) Timestamp when the post was created.
+- `id` (String) Unique identifier of the post.
+## Import
 
+Import is supported using the following syntax:
+
+```shell
+# Import using the format: project_id/id
+terraform import rixl_post.announcement proj_01h7abc123/post_01h7abc123
+```

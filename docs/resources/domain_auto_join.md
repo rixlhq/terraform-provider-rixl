@@ -23,11 +23,18 @@ resource "rixl_domain_auto_join" "corp" {
 
 ### Required
 
-- `enabled` (Boolean)
-- `org_id` (String)
+- `enabled` (Boolean) Whether users with matching corporate email domains can automatically join the organization.
+- `org_id` (String) Identifier of the organization to configure domain auto-join for.
 
 ### Read-Only
 
-- `id` (String) The ID of this resource.
-- `present` (Boolean)
+- `id` (String) Identifier of the domain auto-join setting (defaults to the organization ID).
+- `present` (Boolean) Whether a domain auto-join setting is currently configured on the organization.
+## Import
 
+Import is supported using the following syntax:
+
+```shell
+# Import using the organization ID: org_id
+terraform import rixl_domain_auto_join.corp org_01h7abc123
+```

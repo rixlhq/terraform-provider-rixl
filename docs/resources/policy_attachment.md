@@ -2,12 +2,12 @@
 subcategory: "Identity & Access Management (IAM)"
 page_title: "rixl_policy_attachment Resource - rixl"
 description: |-
-  Attaches an IAM access policy to a user within a Rixl organization.
+  Attaches an IAM access policy to an identity (user, API key, or client auth credential) within a Rixl organization.
 ---
 
 # rixl_policy_attachment (Resource)
 
-Attaches an IAM access policy to a user within a Rixl organization.
+Attaches an IAM access policy to an identity (user, API key, or client auth credential) within a Rixl organization.
 
 ## Example Usage
 
@@ -25,13 +25,20 @@ resource "rixl_policy_attachment" "user_editor" {
 
 ### Required
 
-- `identity_id` (String)
-- `identity_type` (String)
-- `org_id` (String)
-- `policy_id` (String)
+- `identity_id` (String) Identifier of the user, API key, or client auth credential to attach the policy to.
+- `identity_type` (String) Type of identity receiving the policy attachment. Valid values: `POLICY_IDENTITY_TYPE_UNSPECIFIED`, `POLICY_IDENTITY_TYPE_USER`, `POLICY_IDENTITY_TYPE_API_KEY`, `POLICY_IDENTITY_TYPE_CLIENTAUTH_CREDENTIAL`.
+- `org_id` (String) Identifier of the organization containing the policy and identity.
+- `policy_id` (String) Identifier of the IAM access policy to attach.
 
 ### Read-Only
 
-- `created_at` (String)
-- `id` (String) The ID of this resource.
+- `created_at` (String) Timestamp when the policy attachment was created.
+- `id` (String) Unique identifier of the policy attachment.
+## Import
 
+Import is supported using the following syntax:
+
+```shell
+# Import using the format: org_id/policy_id/attachment_id
+terraform import rixl_policy_attachment.user_editor org_01h7abc123/pol_01h7abc123/att_01h7abc123
+```

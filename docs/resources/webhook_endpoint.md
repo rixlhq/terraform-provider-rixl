@@ -24,18 +24,26 @@ resource "rixl_webhook_endpoint" "events" {
 
 ### Required
 
-- `event_types` (List of String)
-- `project_id` (String)
-- `url` (String)
+- `event_types` (List of String) List of event types subscribed to by the webhook endpoint.
+- `project_id` (String) Identifier of the project that owns the webhook endpoint.
+- `url` (String) Destination URL to which webhook events are delivered.
 
 ### Optional
 
-- `enabled` (Boolean)
+- `enabled` (Boolean) Whether the webhook endpoint is enabled to receive events.
 
 ### Read-Only
 
-- `created_at` (String)
-- `disabled_reason` (String)
-- `id` (String) The ID of this resource.
-- `secret` (String, Sensitive)
-- `updated_at` (String)
+- `created_at` (String) Timestamp when the webhook endpoint was created.
+- `disabled_reason` (String) Reason the webhook endpoint was disabled, if applicable.
+- `id` (String) Unique identifier of the webhook endpoint.
+- `secret` (String, Sensitive) Signing secret used to verify webhook event payloads. Returned only when the endpoint is created.
+- `updated_at` (String) Timestamp when the webhook endpoint was last updated.
+## Import
+
+Import is supported using the following syntax:
+
+```shell
+# Import using the format: project_id/endpoint_id
+terraform import rixl_webhook_endpoint.events proj_01h7abc123/wh_01h7abc123
+```

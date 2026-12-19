@@ -23,20 +23,27 @@ resource "rixl_dashboard" "media_metrics" {
 
 ### Required
 
-- `name` (String)
+- `name` (String) Display name of the dashboard.
 
 ### Optional
 
-- `is_default` (Boolean)
-- `visibility` (String)
+- `is_default` (Boolean) Whether this dashboard is marked as the default dashboard.
+- `visibility` (String) Visibility scope of the dashboard. Valid values: `private`, `org`.
 
 ### Read-Only
 
-- `created_at` (String)
-- `id` (String) The ID of this resource.
-- `org_id` (String)
-- `owner_user_id` (String)
-- `revision` (Number)
-- `updated_at` (String)
-- `updated_by` (String)
+- `created_at` (String) Timestamp when the dashboard was created.
+- `id` (String) Unique identifier of the dashboard.
+- `org_id` (String) Identifier of the organization that owns the dashboard.
+- `owner_user_id` (String) Identifier of the user who owns the dashboard.
+- `revision` (Number) Current revision number of the dashboard.
+- `updated_at` (String) Timestamp when the dashboard was last updated.
+- `updated_by` (String) Identifier of the user who last updated the dashboard.
+## Import
 
+Import is supported using the following syntax:
+
+```shell
+# Import using the dashboard ID: dashboard_id
+terraform import rixl_dashboard.media_metrics dash_01h7abc123
+```

@@ -23,26 +23,33 @@ resource "rixl_subscription" "enterprise" {
 
 ### Required
 
-- `stripe_price_id` (String)
+- `stripe_price_id` (String) Stripe price identifier corresponding to the desired subscription plan.
 
 ### Optional
 
-- `org_id` (String)
-- `payment_method_id` (String)
+- `org_id` (String) Identifier of the organization the subscription belongs to.
+- `payment_method_id` (String) Identifier of the payment method used for the subscription.
 
 ### Read-Only
 
-- `cancel_at_period_end` (Boolean)
-- `currency` (String)
-- `current_period_end` (String) RFC 3339 timestamp, e.g. "2024-12-25T12:00:00Z".
-- `expiring_soon` (Boolean)
-- `id` (String) The ID of this resource.
-- `plan_id` (String)
-- `plan_name` (String)
-- `plan_type` (String)
-- `price` (String)
-- `status` (String)
-- `stripe_customer_id` (String)
-- `stripe_subscription_id` (String)
-- `trials_ending_soon` (Boolean)
+- `cancel_at_period_end` (Boolean) Whether the subscription is scheduled to cancel at the end of the current billing period.
+- `currency` (String) Currency code for the subscription price.
+- `current_period_end` (String) End timestamp of the current billing period (RFC 3339 format, e.g. `"2024-12-25T12:00:00Z"`).
+- `expiring_soon` (Boolean) Whether the subscription is expiring soon.
+- `id` (String) Unique identifier of the subscription.
+- `plan_id` (String) Identifier of the subscribed Rixl plan.
+- `plan_name` (String) Display name of the subscribed plan.
+- `plan_type` (String) Type or tier classification of the subscribed plan.
+- `price` (String) Subscription price amount.
+- `status` (String) Current status of the subscription.
+- `stripe_customer_id` (String) Stripe customer identifier associated with the organization.
+- `stripe_subscription_id` (String) Stripe subscription identifier.
+- `trials_ending_soon` (Boolean) Whether the subscription trial period is ending soon.
+## Import
 
+Import is supported using the following syntax:
+
+```shell
+# Import using the format: org_id/id (or id alone for a personal subscription)
+terraform import rixl_subscription.enterprise org_01h7abc123/sub_01h7abc123
+```

@@ -24,18 +24,25 @@ resource "rixl_project" "prod" {
 
 ### Required
 
-- `name` (String)
-- `org_id` (String)
+- `name` (String) Display name of the project.
+- `org_id` (String) Identifier of the organization that owns the project.
 
 ### Optional
 
-- `regions` (List of String)
-- `video_quality` (String)
+- `regions` (List of String) List of regions configured for the project.
+- `video_quality` (String) Default video transcoding quality setting for the project.
 
 ### Read-Only
 
-- `created_at` (String)
-- `custom_domain` (String)
-- `id` (String) The ID of this resource.
-- `updated_at` (String)
+- `created_at` (String) Timestamp when the project was created.
+- `custom_domain` (String) Custom domain associated with the project, if configured.
+- `id` (String) Unique identifier of the project.
+- `updated_at` (String) Timestamp when the project was last updated.
+## Import
 
+Import is supported using the following syntax:
+
+```shell
+# Import using the format: org_id/id
+terraform import rixl_project.prod org_01h7abc123/proj_01h7abc123
+```

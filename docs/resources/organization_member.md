@@ -24,19 +24,26 @@ resource "rixl_organization_member" "admin" {
 
 ### Required
 
-- `org_id` (String)
-- `role` (String)
-- `user_id` (String)
+- `org_id` (String) Identifier of the organization the member belongs to.
+- `role` (String) Membership role assigned to the user within the organization.
+- `user_id` (String) Identifier of the user whose membership is managed. The user must already belong to the organization via invitation.
 
 ### Optional
 
-- `state` (String)
+- `state` (String) Current membership state of the user within the organization.
 
 ### Read-Only
 
-- `email` (String)
-- `first_name` (String)
-- `id` (String) The ID of this resource.
-- `joined_at` (String)
-- `last_name` (String)
+- `email` (String) Email address of the member.
+- `first_name` (String) First name of the member.
+- `id` (String) Identifier of the organization membership.
+- `joined_at` (String) Timestamp when the user joined the organization.
+- `last_name` (String) Last name of the member.
+## Import
 
+Import is supported using the following syntax:
+
+```shell
+# Import using the format: org_id/user_id
+terraform import rixl_organization_member.admin org_01h7abc123/usr_01h7abc456
+```

@@ -39,18 +39,21 @@ resource "rixl_video_chapters" "chapters" {
 ### Required
 
 - `chapters` (Attributes List) List of chapters for the video, sorted ascending by `start_time_sec` with unique start times. (see [below for nested schema](#nestedatt--chapters))
-- `project_id` (String)
-- `video_id` (String)
+- `project_id` (String) Identifier of the project that owns the video.
+- `video_id` (String) Identifier of the video to attach chapters to.
 
 ### Read-Only
 
-- `id` (String) The ID of this resource.
+- `id` (String) Composite identifier of the video chapters collection (`project_id/video_id`).
 
 <a id="nestedatt--chapters"></a>
 ### Nested Schema for `chapters`
 
 Required:
 
-- `start_time_sec` (Number)
-- `title` (String)
+- `start_time_sec` (Number) Chapter start offset from the beginning of the video, in seconds.
+- `title` (String) Display title of the chapter.
 
+## Import
+
+This resource does not currently support `terraform import`. To read existing chapters without managing them in Terraform, use the [`rixl_chapters`](../data-sources/chapters) data source, or recreate the resource under Terraform management.

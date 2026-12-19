@@ -23,20 +23,27 @@ resource "rixl_client_credential" "backend_service" {
 
 ### Required
 
-- `name` (String)
+- `name` (String) Display name of the client credential.
 
 ### Optional
 
-- `alg` (String)
-- `org_id` (String)
+- `alg` (String) Signing algorithm used for the client credential.
+- `org_id` (String) Identifier of the organization that owns the client credential.
 
 ### Read-Only
 
-- `client_id` (String)
-- `client_secret` (String, Sensitive)
-- `created_at` (String) RFC 3339 timestamp, e.g. "2024-12-25T12:00:00Z".
-- `id` (String) The ID of this resource.
-- `kid` (String)
-- `last_used_at` (String) RFC 3339 timestamp, e.g. "2024-12-25T12:00:00Z".
-- `status` (String)
+- `client_id` (String) OAuth 2.0 client identifier assigned to the credential.
+- `client_secret` (String, Sensitive) OAuth 2.0 client secret value. Returned only when the credential is created.
+- `created_at` (String) Timestamp when the client credential was created (RFC 3339 format, e.g. `"2024-12-25T12:00:00Z"`).
+- `id` (String) Unique identifier of the client credential.
+- `kid` (String) Key identifier (`kid`) associated with the client credential.
+- `last_used_at` (String) Timestamp when the client credential was last used (RFC 3339 format, e.g. `"2024-12-25T12:00:00Z"`).
+- `status` (String) Current status of the client credential.
+## Import
 
+Import is supported using the following syntax:
+
+```shell
+# Import using the client credential ID (client_secret is not returned on import)
+terraform import rixl_client_credential.backend_service cred_01h7abc123
+```
