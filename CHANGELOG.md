@@ -1,5 +1,44 @@
 # Changelog
 
+## [1.9.0](https://github.com/rixlhq/terraform-provider-rixl/compare/v1.8.0...v1.9.0) (2026-12-19)
+
+
+### Features
+
+* **ci:** enforce docs, examples, and schema checks in Go tests, lefthook, and CI ([662d668](https://github.com/rixlhq/terraform-provider-rixl/commit/662d6685b00a975d2fde92650230f775d15ff542))
+* **docs:** add API coverage matrix guide ([1169383](https://github.com/rixlhq/terraform-provider-rixl/commit/11693837ae9935f3ee2bf3e4853fdd35ceaa9642))
+* **docs:** add billing and subscriptions data source examples ([61cbe03](https://github.com/rixlhq/terraform-provider-rixl/commit/61cbe0375c8a5a41564d429feb1da9fcbce6ee0b))
+* **docs:** add dashboards and analytics data source examples ([9dce87d](https://github.com/rixlhq/terraform-provider-rixl/commit/9dce87d21a2f87b1d4159307a24456f32fb98afe))
+* **docs:** add IAM data source examples ([bf9f99d](https://github.com/rixlhq/terraform-provider-rixl/commit/bf9f99d99617becc71a7a40f831784c0331cbb13))
+* **docs:** add import examples for billing and subscription resources ([8b79f72](https://github.com/rixlhq/terraform-provider-rixl/commit/8b79f72460426a5f5dba0edc6a2ff1b4d8fc0c92))
+* **docs:** add import examples for organization, access, and webhook resources ([8527812](https://github.com/rixlhq/terraform-provider-rixl/commit/8527812726da7adbfd77d4856727fd1b28fa4daf))
+* **docs:** add import examples for project, domain, and dashboard resources ([8d2c448](https://github.com/rixlhq/terraform-provider-rixl/commit/8d2c44816e85303542345a88b0622f7ac1837e1c))
+* **docs:** add importing and state management guide ([913df8b](https://github.com/rixlhq/terraform-provider-rixl/commit/913df8b73141209e542bbfc46c372aa636287064))
+* **docs:** add OpenTofu note, links, and guide refs to index template ([4576231](https://github.com/rixlhq/terraform-provider-rixl/commit/45762311d38fce7f7fff060173d8bc9b08a85033))
+* **docs:** add OpenTofu support, data source links, and guide refs to README ([982d31b](https://github.com/rixlhq/terraform-provider-rixl/commit/982d31b318c4e248625ce098af8c7aea298d2c54))
+* **docs:** add organizations and collaboration data source examples ([3fec1b8](https://github.com/rixlhq/terraform-provider-rixl/commit/3fec1b80300d4e814a75ec3b5387925dd62cc51e))
+* **docs:** add projects and content data source examples ([cd3f69f](https://github.com/rixlhq/terraform-provider-rixl/commit/cd3f69f9d1efd4210f23048fe8d337743f4c5873))
+* **docs:** add video and media data source examples ([0bf503f](https://github.com/rixlhq/terraform-provider-rixl/commit/0bf503f5b8f2b0819d5cd45206e85a05035b6bdc))
+* **docs:** document unsupported import on non-importable resource templates ([97b606f](https://github.com/rixlhq/terraform-provider-rixl/commit/97b606f74615249c6fcc75b33b2aa07545eae83f))
+* **docs:** regenerate Terraform Registry documentation ([e39cd09](https://github.com/rixlhq/terraform-provider-rixl/commit/e39cd094e4e818f62dbd39a924e234164d7b2963))
+* **provider:** add attribute descriptions for auth, credentials, projects, and webhooks ([a13fcb3](https://github.com/rixlhq/terraform-provider-rixl/commit/a13fcb3ef65e164f9987414824ef674fcae273bd))
+* **provider:** add attribute descriptions for content, dashboards, and schema check ([0052c66](https://github.com/rixlhq/terraform-provider-rixl/commit/0052c6696c58b76afb74fff59cb3e06053a2a6a9))
+* **provider:** add attribute descriptions for domains and billing resources ([5ad2b1c](https://github.com/rixlhq/terraform-provider-rixl/commit/5ad2b1c4fcd0ec53474b1753a3811c59bc26d69e))
+* **provider:** add attribute descriptions for media resources ([6bab6de](https://github.com/rixlhq/terraform-provider-rixl/commit/6bab6de0b6cfd16fa76d16f4d12a9bd4e149fc5c))
+* **provider:** add attribute descriptions for organization and IAM resources ([bc78e0e](https://github.com/rixlhq/terraform-provider-rixl/commit/bc78e0e02e90dfd2e4da067f051da6fafa834597))
+* **provider:** add attribute descriptions to shared media schemas ([50e0f67](https://github.com/rixlhq/terraform-provider-rixl/commit/50e0f67928575d753f91b26aca0cf41fa0978cb1))
+* **provider:** update SDK to v0.10.0 and sync with current OpenAPI ([#48](https://github.com/rixlhq/terraform-provider-rixl/issues/48)) ([13d768c](https://github.com/rixlhq/terraform-provider-rixl/commit/13d768c0bc3cf246ca2b69e1481b1b6a59301d9e))
+
+
+### Bug Fixes
+
+* **docs:** fix README import examples, base URL, and category mapping ([ecbef71](https://github.com/rixlhq/terraform-provider-rixl/commit/ecbef7121b4d2991f0a8a6a2d75e1f8e8affebd2))
+* **docs:** standardize version constraint and add links in existing guides ([cd83fde](https://github.com/rixlhq/terraform-provider-rixl/commit/cd83fde1a4756a95d61bc615c97e637404f57a7c))
+* **docs:** update provider example version constraint and env var comments ([22e6611](https://github.com/rixlhq/terraform-provider-rixl/commit/22e66118d40614d38166a548792f97f2c15baa97))
+* **docs:** use dynamic .Description in remaining data-source templates ([a1a0a66](https://github.com/rixlhq/terraform-provider-rixl/commit/a1a0a661be381e883b65619738e779abf4ef1512))
+* **docs:** use extensionless registry links in non-importable resource templates ([23f0a07](https://github.com/rixlhq/terraform-provider-rixl/commit/23f0a078535b704522ad3ceca1470f5e73e0452d))
+* **docs:** use schema description and import block in webhook_endpoint template ([a245ed0](https://github.com/rixlhq/terraform-provider-rixl/commit/a245ed0d6c099e78fdc91bdefceb434743583d34))
+
 ## [1.8.0](https://github.com/rixlhq/terraform-provider-rixl/compare/v1.7.0...v1.8.0) (2026-12-19)
 
 
