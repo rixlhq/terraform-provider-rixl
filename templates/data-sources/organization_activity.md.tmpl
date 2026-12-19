@@ -2,12 +2,12 @@
 subcategory: "Organizations & Collaboration"
 page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
 description: |-
-  Lists audit and operational activity records for an organization.
+  {{ if .Description }}{{ .Description | plainmarkdown | trimspace }}{{ else }}Lists audit and operational activity records for an organization.{{ end }}
 ---
 
 # {{.Name}} ({{.Type}})
 
-Lists audit and operational activity records for an organization.
+{{ if .Description }}{{ .Description | trimspace }}{{ else }}Lists audit and operational activity records for an organization.{{ end }}
 
 {{ if .HasExample -}}
 ## Example Usage

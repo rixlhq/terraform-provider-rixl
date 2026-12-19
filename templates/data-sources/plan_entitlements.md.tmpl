@@ -2,12 +2,12 @@
 subcategory: "Billing & Subscriptions"
 page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
 description: |-
-  Retrieves the feature entitlements and limits included in the current plan.
+  {{ if .Description }}{{ .Description | plainmarkdown | trimspace }}{{ else }}Retrieves the feature entitlements and limits included in the current plan.{{ end }}
 ---
 
 # {{.Name}} ({{.Type}})
 
-Retrieves the feature entitlements and limits included in the current plan.
+{{ if .Description }}{{ .Description | trimspace }}{{ else }}Retrieves the feature entitlements and limits included in the current plan.{{ end }}
 
 {{ if .HasExample -}}
 ## Example Usage
