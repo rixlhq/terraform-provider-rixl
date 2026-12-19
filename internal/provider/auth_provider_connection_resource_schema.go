@@ -17,8 +17,9 @@ func AuthProviderConnectionResourceSchema(_ context.Context) rschema.Schema {
 		MarkdownDescription: "Connects an external OAuth identity provider for organization single sign-on (SSO).",
 		Attributes: map[string]rschema.Attribute{
 			"id": rschema.StringAttribute{
-				Required:    true,
-				Description: "Connected OAuth provider. This is the resource identity and maps to the API provider field.",
+				Required:            true,
+				Description:         "Connected OAuth provider. This is the resource identity and maps to the API provider field.",
+				MarkdownDescription: "Connected OAuth provider. This is the resource identity and maps to the API `provider` field.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
@@ -34,9 +35,10 @@ func AuthProviderConnectionResourceSchema(_ context.Context) rschema.Schema {
 				},
 			},
 			"token": rschema.StringAttribute{
-				Required:    true,
-				Sensitive:   true,
-				Description: "OAuth token used to connect the provider. Write-only: it is never returned by the API.",
+				Required:            true,
+				Sensitive:           true,
+				Description:         "OAuth token used to connect the provider. Write-only: it is never returned by the API.",
+				MarkdownDescription: "OAuth token used to connect the provider. Write-only: it is never returned by the API.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
@@ -45,45 +47,57 @@ func AuthProviderConnectionResourceSchema(_ context.Context) rschema.Schema {
 				},
 			},
 			"country_code": rschema.StringAttribute{
-				Optional:    true,
-				Description: "Country code sent when connecting the provider.",
+				Optional:            true,
+				Description:         "Country code sent when connecting the provider.",
+				MarkdownDescription: "Country code sent when connecting the provider.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
 			"origin": rschema.StringAttribute{
-				Optional:    true,
-				Description: "Origin sent when connecting the provider.",
+				Optional:            true,
+				Description:         "Origin sent when connecting the provider.",
+				MarkdownDescription: "Origin sent when connecting the provider.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
 			"username": rschema.StringAttribute{
-				Computed: true,
+				Computed:            true,
+				Description:         "Username returned by the connected external account provider.",
+				MarkdownDescription: "Username returned by the connected external account provider.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"first_name": rschema.StringAttribute{
-				Computed: true,
+				Computed:            true,
+				Description:         "First name returned by the connected external account provider.",
+				MarkdownDescription: "First name returned by the connected external account provider.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"last_name": rschema.StringAttribute{
-				Computed: true,
+				Computed:            true,
+				Description:         "Last name returned by the connected external account provider.",
+				MarkdownDescription: "Last name returned by the connected external account provider.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"email_address": rschema.StringAttribute{
-				Computed: true,
+				Computed:            true,
+				Description:         "Email address returned by the connected external account provider.",
+				MarkdownDescription: "Email address returned by the connected external account provider.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"image_url": rschema.StringAttribute{
-				Computed: true,
+				Computed:            true,
+				Description:         "Profile image URL returned by the connected external account provider.",
+				MarkdownDescription: "Profile image URL returned by the connected external account provider.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},

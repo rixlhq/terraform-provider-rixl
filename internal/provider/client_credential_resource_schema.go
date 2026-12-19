@@ -15,53 +15,71 @@ func ClientCredentialResourceSchema(_ context.Context) schema.Schema {
 		MarkdownDescription: "Manages OAuth 2.0 client credentials (client ID and client secret) for machine-to-machine authentication.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
-				Computed: true,
+				Computed:            true,
+				Description:         "Unique identifier of the client credential.",
+				MarkdownDescription: "Unique identifier of the client credential.",
 			},
 			"name": schema.StringAttribute{
-				Required: true,
+				Required:            true,
+				Description:         "Display name of the client credential.",
+				MarkdownDescription: "Display name of the client credential.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
 			"org_id": schema.StringAttribute{
-				Optional: true,
-				Computed: true,
+				Optional:            true,
+				Computed:            true,
+				Description:         "Identifier of the organization that owns the client credential.",
+				MarkdownDescription: "Identifier of the organization that owns the client credential.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"alg": schema.StringAttribute{
-				Optional: true,
-				Computed: true,
+				Optional:            true,
+				Computed:            true,
+				Description:         "Signing algorithm used for the client credential.",
+				MarkdownDescription: "Signing algorithm used for the client credential.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"client_id": schema.StringAttribute{
-				Computed: true,
+				Computed:            true,
+				Description:         "OAuth 2.0 client identifier assigned to the credential.",
+				MarkdownDescription: "OAuth 2.0 client identifier assigned to the credential.",
 			},
 			"client_secret": schema.StringAttribute{
-				Computed:  true,
-				Sensitive: true,
+				Computed:            true,
+				Sensitive:           true,
+				Description:         "OAuth 2.0 client secret value. Returned only when the credential is created.",
+				MarkdownDescription: "OAuth 2.0 client secret value. Returned only when the credential is created.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"created_at": schema.StringAttribute{
-				Computed:    true,
-				Description: "RFC 3339 timestamp, e.g. \"2024-12-25T12:00:00Z\".",
+				Computed:            true,
+				Description:         "Timestamp when the client credential was created (RFC 3339 format, e.g. \"2024-12-25T12:00:00Z\").",
+				MarkdownDescription: "Timestamp when the client credential was created (RFC 3339 format, e.g. `\"2024-12-25T12:00:00Z\"`).",
 			},
 			"kid": schema.StringAttribute{
-				Computed: true,
+				Computed:            true,
+				Description:         "Key identifier (kid) associated with the client credential.",
+				MarkdownDescription: "Key identifier (`kid`) associated with the client credential.",
 			},
 			"last_used_at": schema.StringAttribute{
-				Computed:    true,
-				Description: "RFC 3339 timestamp, e.g. \"2024-12-25T12:00:00Z\".",
+				Computed:            true,
+				Description:         "Timestamp when the client credential was last used (RFC 3339 format, e.g. \"2024-12-25T12:00:00Z\").",
+				MarkdownDescription: "Timestamp when the client credential was last used (RFC 3339 format, e.g. `\"2024-12-25T12:00:00Z\"`).",
 			},
 			"status": schema.StringAttribute{
-				Computed: true,
+				Computed:            true,
+				Description:         "Current status of the client credential.",
+				MarkdownDescription: "Current status of the client credential.",
 			},
 		},
 	}
