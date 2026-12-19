@@ -16,10 +16,7 @@ description: |-
 {{- end }}
 
 {{ .SchemaMarkdown | trimspace }}
-{{ if .HasImport -}}
+
 ## Import
 
-Import is supported using the following syntax:
-
-{{ codefile "shell" .ImportFile }}
-{{- end }}
+This resource does not currently support `terraform import`. To read existing subtitle tracks without managing them in Terraform, use the [`rixl_subtitles`](../data-sources/subtitles.md) data source, or recreate the resource under Terraform management.
